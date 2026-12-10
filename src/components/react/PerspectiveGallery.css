@@ -10,7 +10,10 @@
 .pg-stage {
   position: relative; width: 100%; max-width: calc(1024 * var(--u)); height: calc(340 * var(--u));
   perspective: calc(1400 * var(--u)); transform-style: preserve-3d;
+  touch-action: pan-y; /* horizontal swipes go to the carousel, vertical ones scroll the page */
+  pointer-events: none; /* side cards sit behind the stage plane (negative z): let hits reach them */
 }
+.pg-slot { pointer-events: auto; touch-action: pan-y; }
 .pg-slot {
   position: absolute; left: 50%; top: 0; height: 100%;
   width: calc(240 * var(--u)); margin-left: calc(-120 * var(--u)); will-change: transform;

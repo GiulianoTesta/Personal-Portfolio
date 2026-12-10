@@ -65,6 +65,22 @@ export function PerspectiveGallery({
   // The anchor resets on enter/leave and after clicks, keys or buttons, so control never jumps.
   const anchor = useRef<{ x: number; i: number } | null>(null);
   const go = (fn: (a: number) => number) => { anchor.current = null; setActive((a) => clamp(fn(a))); };
+  const spacingOf = (el: HTMLElement) => Math.min((cards.current[0]?.offsetWidth ?? 240) * 1.1667, el.clientWidth * 0.46) * 0.74;
+
+  // Touch / pen: horizontal swipe drags the cards under the finger, a flick carries on, release snaps.
+  // Vertical gestures are left to the page (touch-action: pan-y in CSS).
+  const drag = useRef<{ x: number; y: number; i: number; id: number; on: boolean; lx: number; lt: number; v: number } | null>(null);
+  const dragged = useRef(false);
+  const endDrag = () => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d?.on) return;
+    const el = stage.current;
+    const fling = el ? (-d.v * 160) / spacingOf(el) : 0; // px/ms over ~160ms of carry
+    const next = clamp(Math.round(target.current + Math.max(-2, Math.min(2, fling))));
+    target.current = next;
+    setActive(next);
+  };
 
   return (
     <div
@@ -85,12 +101,39 @@ export function PerspectiveGallery({
         ref={stage}
         className="pg-stage"
         onPointerLeave={() => { anchor.current = null; }}
+        onPointerDown={(e) => {
+          if (e.pointerType === 'mouse') return;
+          dragged.current = false;
+          drag.current = { x: e.clientX, y: e.clientY, i: target.current, id: e.pointerId, on: false, lx: e.clientX, lt: e.timeStamp, v: 0 };
+        }}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        // a swipe must not also count as a tap on the card under the finger
+        onClickCapture={(e) => { if (dragged.current) { e.stopPropagation(); e.preventDefault(); dragged.current = false; } }}
         onPointerMove={(e) => {
-          if (e.pointerType !== 'mouse') return;
+          if (e.pointerType !== 'mouse') {
+            const d = drag.current;
+            if (!d || e.pointerId !== d.id) return;
+            const dx = e.clientX - d.x, dy = e.clientY - d.y;
+            if (!d.on) {
+              if (Math.abs(dx) < 8) return;
+              if (Math.abs(dy) > Math.abs(dx)) { drag.current = null; return; } // vertical: page scroll
+              d.on = true;
+              dragged.current = true;
+              e.currentTarget.setPointerCapture(e.pointerId);
+            }
+            const dt = e.timeStamp - d.lt;
+            if (dt > 0) d.v = d.v * 0.4 + ((e.clientX - d.lx) / dt) * 0.6;
+            d.lx = e.clientX; d.lt = e.timeStamp;
+            const n = items.length - 1;
+            let raw = d.i - dx / spacingOf(e.currentTarget);
+            if (raw < 0) raw *= 0.3; // rubber band past the ends
+            else if (raw > n) raw = n + (raw - n) * 0.3;
+            target.current = raw;
+            return;
+          }
           if (!anchor.current) { anchor.current = { x: e.clientX, i: target.current }; return; }
-          const cardW = cards.current[0]?.offsetWidth ?? 240;
-          const spacing = Math.min(cardW * 1.1667, e.currentTarget.clientWidth * 0.46) * 0.74;
-          const raw = anchor.current.i + (e.clientX - anchor.current.x) / spacing;
+          const raw = anchor.current.i + (e.clientX - anchor.current.x) / spacingOf(e.currentTarget);
           const next = clamp(Math.round(raw));
           // past either end, drag the anchor along so reversing direction responds at once
           if (raw < 0 || raw > items.length - 1) anchor.current = { x: e.clientX, i: next };

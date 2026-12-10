@@ -131,15 +131,15 @@ const SIZES: Record<string, [number, number]> = {
   .did > .label { grid-column: 2; }
 
   @media (max-width: 1023px) {
-    .cs-hero { height: calc(700 * var(--u)); }
-    .cs-panel { height: calc(692 * var(--u)); }
+    .cs-hero { height: calc(560 * var(--u)); }
+    .cs-panel { height: calc(552 * var(--u)); }
     .back { left: calc(16 * var(--u)); top: calc(56 * var(--u)); font-size: calc(10 * var(--u)); }
     .kicker { top: calc(96 * var(--u)); font-size: calc(10 * var(--u)); }
-    .cs-title { top: calc(120 * var(--u)); font-size: calc(50 * var(--u)); }
-    .meta { top: calc(240 * var(--u)); flex-wrap: wrap; gap: calc(14 * var(--u)) calc(22 * var(--u)); padding: 0 calc(16 * var(--u)); justify-content: flex-start; }
+    .cs-title { top: calc(116 * var(--u)); font-size: calc(41 * var(--u)); } /* "SENPAI TATTOO" ≈ 8.4em: fits 358u */
+    .meta { top: calc(212 * var(--u)); flex-wrap: wrap; gap: calc(14 * var(--u)) calc(22 * var(--u)); padding: 0 calc(16 * var(--u)); justify-content: flex-start; }
     .meta dd { font-size: calc(12.5 * var(--u)); }
     .meta :global(.label) { font-size: calc(9.5 * var(--u)); }
-    .shot { width: calc(350 * var(--u)); margin-left: calc(-175 * var(--u)); top: calc(420 * var(--u)); height: calc(280 * var(--u)); border-radius: calc(14 * var(--u)) calc(14 * var(--u)) 0 0; }
+    .shot { width: calc(350 * var(--u)); margin-left: calc(-175 * var(--u)); top: auto; bottom: 0; height: calc(219 * var(--u)); border-radius: calc(14 * var(--u)) calc(14 * var(--u)) 0 0; } /* full 1440×900 frame, no crop */
     .cs-body-panel { padding: calc(40 * var(--u)) calc(16 * var(--u)); gap: calc(56 * var(--u)); }
     .block, .block.flip, .did { grid-template-columns: 1fr; gap: calc(20 * var(--u)); }
     .block.flip .txt { order: 0; }
