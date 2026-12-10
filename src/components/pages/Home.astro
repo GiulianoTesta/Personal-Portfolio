@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import Hero from '../sections/Hero.astro';
+import Work from '../sections/Work.astro';
+import Stack from '../sections/Stack.astro';
+import Experience from '../sections/Experience.astro';
+import Contact from '../sections/Contact.astro';
+import type { Lang } from '../../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<Base lang={lang} path="/">
+  <main>
+    <Hero lang={lang} />
+    <Work lang={lang} />
+    <Stack lang={lang} />
+    <Experience lang={lang} />
+    <Contact lang={lang} />
+  </main>
+  <script>
+    import { initHome } from '../../scripts/home';
+    initHome();
+  </script>
+</Base>

@@ -1,0 +1,145 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import { t, href, asset, contact, type Lang } from '../i18n';
+interface Props { lang: Lang; path: string; home?: boolean }
+const { lang, path: pagePath, home = true } = Astro.props;
+const s = t[lang];
+const other: Lang = lang === 'en' ? 'it' : 'en';
+// CV button only appears once the PDF is dropped into public/cv/
+const hasCv = fs.existsSync(path.join(process.cwd(), 'public', contact.cv));
+const anchor = (id: string) => (home ? `#${id}` : `${href(lang)}#${id}`);
+---
+<svg class="notch" viewBox="0 0 560 61" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 0 C34 0 46 6 60 22 L78 44 C88 56 98 61 116 61 L444 61 C462 61 472 56 482 44 L500 22 C514 6 526 0 560 0 Z" />
+</svg>
+<a class="logo hit" href={href(lang)} aria-label="Giuliano Testa — home">G<span>T</span></a>
+
+<nav class="nav nav-l reveal" aria-label="Primary">
+  <a class="hide-sm hit" href={anchor('work')}>{s.nav.work}</a>
+  <a class="hide-sm hit" href={anchor('about')}>{s.nav.about}</a>
+  <a class="hide-sm hit" href={anchor('experience')}>{s.nav.experience}</a>
+  <button class="menu-btn show-sm" type="button" aria-expanded="false" aria-controls="menu">{s.nav.menu}</button>
+</nav>
+
+<div class="nav nav-r reveal">
+  <a class="to-contact hit" href={anchor('contact')}>{s.nav.contact}</a>
+  <a class="lang hit" href={href(other, pagePath)} hreflang={other} lang={other} aria-label={s.langLabel}>
+    <span class:list={{ on: lang === 'en' }}>EN</span>/<span class:list={{ on: lang === 'it' }}>IT</span>
+  </a>
+  {hasCv && (
+    <a class="round" href={asset(contact.cv)} download aria-label={s.cv} data-cursor="cv">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v8M4.5 7.5 8 11l3.5-3.5M3 13.5h10" /></svg>
+    </a>
+  )}
+</div>
+
+<!-- phone menu: moved to <body> by the script below so no transformed ancestor can trap the fixed overlay -->
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label={s.nav.menu} hidden>
+  <div class="menu-top">
+    <span class="menu-logo" aria-hidden="true">G<span>T</span></span>
+    <button class="menu-close" type="button">{s.nav.close}</button>
+  </div>
+  <ol class="menu-links">
+    {(['work', 'about', 'experience', 'contact'] as const).map((id, i) => (
+      <li><a href={anchor(id)}><span class="n">0{i + 1}</span>{s.nav[id]}</a></li>
+    ))}
+  </ol>
+  <div class="menu-foot">
+    <a class="lang" href={href(other, pagePath)} hreflang={other} lang={other} aria-label={s.langLabel}>
+      <span class:list={{ on: lang === 'en' }}>EN</span>/<span class:list={{ on: lang === 'it' }}>IT</span>
+    </a>
+    <a class="menu-mail" href={`mailto:${contact.email}`}>{contact.email}</a>
+  </div>
+</div>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('.menu-btn');
+  const menu = document.getElementById('menu');
+  if (btn && menu) {
+    document.body.append(menu);
+    const set = (open: boolean, refocus = true) => {
+      menu.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+      document.documentElement.classList.toggle('menu-open', open);
+      if (open) menu.querySelector<HTMLElement>('.menu-links a')?.focus();
+      else if (refocus) btn.focus({ preventScroll: true });
+    };
+    btn.addEventListener('click', () => set(true));
+    menu.querySelector('.menu-close')!.addEventListener('click', () => set(false));
+    // following a link closes the menu without pulling focus (and scroll) back to the button
+    menu.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) set(false, false); });
+    menu.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') return set(false);
+      if (e.key !== 'Tab') return;
+      const f = [...menu.querySelectorAll<HTMLElement>('a, button')], a = f[0], z = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+      else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    });
+    addEventListener('resize', () => { if (!menu.hidden && innerWidth >= 600) set(false, false); });
+  }
+</script>
+
+<style>
+  .notch { position: absolute; top: -1px; left: 50%; width: calc(340 * var(--u)); height: calc(61 * var(--u)); margin-left: calc(-170 * var(--u)); fill: var(--obsidian); z-index: 5; }
+  .logo { position: absolute; z-index: 6; top: calc(10 * var(--u)); left: 50%; transform: translateX(-50%); font-size: calc(33 * var(--u)); font-weight: 380; font-stretch: 122%; letter-spacing: 0.2em; padding-left: 0.2em; line-height: 1; color: var(--bone); }
+  .logo span { color: var(--ember); }
+  .nav { position: absolute; z-index: 6; display: flex; align-items: center; font-size: calc(13.5 * var(--u)); font-weight: 470; letter-spacing: -0.01em; text-transform: uppercase; }
+  .nav-l { top: calc(33 * var(--u)); left: calc(40 * var(--uw)); gap: calc(30 * var(--u)); }
+  .nav-r { top: calc(17 * var(--u)); right: calc(41 * var(--uw)); gap: calc(20 * var(--u)); }
+  .nav a { transition: color .2s var(--ease); }
+  .nav-l a:hover, .lang:hover, .to-contact:hover { color: var(--ember); }
+  .to-contact { margin-right: calc(4 * var(--u)); }
+  .lang { font-family: var(--mono); font-size: calc(12 * var(--u)); color: var(--ash); letter-spacing: .06em; padding: calc(8 * var(--u)) 0; }
+  .lang .on { color: var(--bone); }
+  .round { width: calc(44 * var(--u)); height: calc(44 * var(--u)); border-radius: 50%; background: var(--ember); border: calc(2 * var(--u)) solid var(--graphite); display: grid; place-items: center; transition: transform .2s var(--ease); }
+  .round:hover { transform: translateY(-2px); }
+  .round:active { transform: scale(.96); }
+  .round svg { width: calc(15 * var(--u)); fill: none; stroke: var(--obsidian); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+  .show-sm { display: none; }
+  .menu-btn { height: 44px; padding: 0 calc(14 * var(--u)); margin-left: calc(-14 * var(--u)); border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+  .menu-btn::before { content: ""; display: inline-block; vertical-align: middle; width: 1.3em; height: .5em; margin: -.15em .55em 0 0; border-block: 1.5px solid currentColor; }
+
+  .menu { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; padding: calc(14 * var(--u)) calc(16 * var(--u)) calc(28 * var(--u)); background: var(--obsidian); color: var(--bone); overflow-y: auto; animation: menu-in .4s var(--ease-out) both; }
+  .menu[hidden] { display: none; }
+  @keyframes menu-in { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+  :global(html.menu-open) { overflow: hidden; }
+  .menu-top { display: flex; justify-content: space-between; align-items: center; }
+  .menu-logo { font-size: calc(19 * var(--u)); font-weight: 380; font-stretch: 122%; letter-spacing: .2em; }
+  .menu-logo span { color: var(--ember); }
+  .menu-close { height: 44px; padding: 0 calc(18 * var(--u)); border: 0; border-radius: 999px; background: var(--graphite-2); box-shadow: inset 0 0 0 1px var(--line); color: var(--bone); font: 400 calc(11 * var(--u)) var(--mono); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+  .menu-links { margin: auto 0; padding: calc(24 * var(--u)) 0; list-style: none; }
+  .menu-links li { border-bottom: 1px solid var(--line); }
+  .menu-links a { display: flex; align-items: flex-start; gap: calc(12 * var(--u)); padding: calc(12 * var(--u)) 0; font: 760 calc(44 * var(--u)) / 1 var(--sans); letter-spacing: -0.035em; text-transform: uppercase; }
+  .menu-links a:active, .menu-links a:hover { color: var(--ember); }
+  .menu-links .n { font: 400 calc(11 * var(--u)) / 1 var(--mono); letter-spacing: .08em; padding-top: calc(5 * var(--u)); color: var(--ember); }
+  .menu-foot { display: flex; justify-content: space-between; align-items: center; gap: calc(16 * var(--u)); }
+  .menu-foot a { min-height: 44px; display: inline-flex; align-items: center; }
+  .menu-mail { font-size: calc(13 * var(--u)); text-decoration: underline; text-underline-offset: 3px; }
+  :global(html.rm) .menu { animation: none; }
+
+  @media (max-width: 1023px) {
+    .notch { width: calc(200 * var(--u)); height: calc(34 * var(--u)); margin-left: calc(-100 * var(--u)); }
+    .logo { top: calc(6 * var(--u)); font-size: calc(19 * var(--u)); }
+    .nav-l { top: calc(20 * var(--u)); left: calc(16 * var(--u)); gap: calc(14 * var(--u)); font-size: calc(11 * var(--u)); }
+    .nav-r { top: calc(8 * var(--u)); right: calc(10 * var(--u)); gap: calc(10 * var(--u)); }
+    .lang { font-size: calc(11 * var(--u)); }
+    .to-contact { font-size: calc(11 * var(--u)); margin-right: 0; }
+    .round { width: calc(34 * var(--u)); height: calc(34 * var(--u)); }
+    .round svg { width: calc(13 * var(--u)); }
+  }
+  @media (min-width: 600px) and (max-width: 1023px) {
+    .notch { width: calc(260 * var(--u)); height: calc(46 * var(--u)); margin-left: calc(-130 * var(--u)); }
+    .logo { top: calc(8 * var(--u)); font-size: calc(26 * var(--u)); }
+    .nav-l { top: calc(26 * var(--u)); left: calc(28 * var(--u)); gap: calc(24 * var(--u)); font-size: calc(12.5 * var(--u)); }
+    .nav-r { top: calc(13 * var(--u)); right: calc(24 * var(--u)); gap: calc(18 * var(--u)); }
+    .lang, .to-contact { font-size: calc(12 * var(--u)); }
+    .round { width: calc(40 * var(--u)); height: calc(40 * var(--u)); }
+  }
+  @media (max-width: 599px) {
+    .hide-sm { display: none; }
+    .show-sm { display: inline-flex; align-items: center; }
+    .nav-l { top: calc(6 * var(--u)); }
+  }
+</style>

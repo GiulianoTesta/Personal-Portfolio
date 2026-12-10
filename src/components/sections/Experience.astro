@@ -1,0 +1,111 @@
+---
+import { t, type Lang } from '../../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t[lang].exp;
+const groups = [
+  { key: 'work', name: s.work, rows: s.rows.filter((r) => !r.edu) },
+  { key: 'edu', name: s.edu, rows: s.rows.filter((r) => r.edu) },
+].filter((g) => g.rows.length);
+---
+<section class="section auto exp" id="experience" aria-labelledby="exp-title">
+  <div class="panel exp-panel">
+    <p class="label">{s.label}</p>
+    <h2 class="exp-title" id="exp-title">{s.title}</h2>
+    {groups.map((g) => (
+      <h3 class="group label" id={`exp-${g.key}`}>{g.name}</h3>
+      <ol class="rows" aria-labelledby={`exp-${g.key}`}>
+        {g.rows.map((r, i) => (
+          <li class="row io">
+            {r.detail ? (
+              <button class="head" type="button" aria-expanded="true" aria-controls={`exp-${g.key}-${i}`}>
+                <span class="date">{r.date}</span>
+                <span class="role">{r.role}</span>
+                <span class="org">{r.org}</span>
+                <span class="plus" aria-hidden="true"></span>
+              </button>
+              <div class="detail" id={`exp-${g.key}-${i}`}><div class="clip"><p>{r.detail}</p></div></div>
+            ) : (
+              <div class="head">
+                <span class="date">{r.date}</span>
+                <span class="role">{r.role}</span>
+                <span class="org">{r.org}</span>
+              </div>
+            )}
+          </li>
+        ))}
+      </ol>
+    ))}
+    <p class="langs io"><span class="label">{s.langs}</span><span>{s.langsValue}</span></p>
+  </div>
+</section>
+
+<style>
+  .exp { padding-top: calc(16 * var(--u)); }
+  .exp-panel { padding: calc(72 * var(--u)) calc(80 * var(--u)) calc(80 * var(--u)); }
+  .exp-title { margin: calc(14 * var(--u)) 0 calc(48 * var(--u)); font-size: calc(120 * var(--u)); line-height: .9; font-weight: 760; letter-spacing: -0.045em; text-transform: uppercase; }
+  .group { margin: 0 0 calc(14 * var(--u)); font-weight: 400; }
+  .rows + .group { margin-top: calc(48 * var(--u)); }
+  .rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .row { border-bottom: 1px solid var(--line); transition: background-color .3s var(--ease); }
+  .row:has(button.head:hover) { background: var(--graphite-2); }
+  .head { display: grid; grid-template-columns: calc(250 * var(--u)) 1fr 1fr calc(40 * var(--u)); align-items: center; column-gap: calc(24 * var(--u)); width: 100%; padding: calc(26 * var(--u)) calc(8 * var(--u)); margin: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; }
+  button.head { cursor: pointer; }
+  button.head:focus-visible { outline-offset: -2px; }
+  .date { font: 400 calc(13 * var(--u)) var(--mono); color: var(--ash); letter-spacing: .02em; }
+  .role { font-size: calc(26 * var(--u)); font-weight: 650; letter-spacing: -0.025em; }
+  .org { font-size: calc(17 * var(--u)); color: var(--ash); }
+  /* + that turns into × when the row is open */
+  .plus { position: relative; justify-self: end; width: calc(36 * var(--u)); height: calc(36 * var(--u)); border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line); transition: transform .35s var(--ease), background-color .3s var(--ease); }
+  .plus::before, .plus::after { content: ""; position: absolute; left: 50%; top: 50%; width: calc(12 * var(--u)); height: 1.5px; margin: -0.75px 0 0 calc(-6 * var(--u)); background: var(--bone); transition: background-color .3s var(--ease); }
+  .plus::after { transform: rotate(90deg); }
+  button.head:hover .plus { box-shadow: inset 0 0 0 1px var(--ash); }
+  [aria-expanded="true"] .plus { transform: rotate(45deg); background: var(--ember); box-shadow: none; }
+  [aria-expanded="true"] .plus::before, [aria-expanded="true"] .plus::after { background: var(--obsidian); }
+  /* height animates 0fr → 1fr; the padding lives inside the clipped box so nothing jumps */
+  .detail { display: grid; grid-template-rows: 0fr; padding-left: calc(282 * var(--u)); transition: grid-template-rows .42s cubic-bezier(.3, 0, .2, 1); }
+  .clip { min-height: 0; overflow: hidden; }
+  .detail p { padding-bottom: calc(26 * var(--u)); font-size: calc(15 * var(--u)); line-height: 1.5; color: var(--ash); max-width: 60ch; opacity: 0; transform: translateY(-6px); transition: opacity .25s ease, transform .42s cubic-bezier(.3, 0, .2, 1); }
+  [aria-expanded="true"] + .detail { grid-template-rows: 1fr; }
+  [aria-expanded="true"] + .detail p { opacity: 1; transform: none; transition-delay: .08s, 0s; }
+  :global(html.rm) .detail, :global(html.rm) .detail p, :global(html.rm) .plus { transition: none; }
+  .langs { display: flex; gap: calc(24 * var(--u)); align-items: baseline; margin-top: calc(32 * var(--u)); font-size: calc(17 * var(--u)); }
+
+  @media (max-width: 1023px) {
+    .exp { padding-top: calc(8 * var(--u)); }
+    .exp-panel { padding: calc(32 * var(--u)) calc(16 * var(--u)) calc(36 * var(--u)); }
+    .exp-title { font-size: calc(54 * var(--u)); margin-bottom: calc(24 * var(--u)); }
+    .group { font-size: calc(10 * var(--u)); margin-bottom: calc(10 * var(--u)); }
+    .rows + .group { margin-top: calc(32 * var(--u)); }
+    .head { grid-template-columns: 1fr calc(32 * var(--u)); row-gap: calc(4 * var(--u)); padding: calc(18 * var(--u)) 0; }
+    .date, .role, .org { grid-column: 1; }
+    .plus { grid-column: 2; grid-row: 1 / 4; width: calc(32 * var(--u)); height: calc(32 * var(--u)); }
+    .date { font-size: calc(11 * var(--u)); }
+    .role { font-size: calc(20 * var(--u)); }
+    .org { font-size: calc(14 * var(--u)); }
+    .detail { padding-left: 0; }
+    .detail p { font-size: calc(13.5 * var(--u)); padding-bottom: calc(18 * var(--u)); }
+    .langs { flex-direction: column; gap: calc(6 * var(--u)); font-size: calc(14 * var(--u)); }
+  }
+  @media (min-width: 600px) and (max-width: 1023px) {
+    .exp-panel { padding: calc(40 * var(--u)) calc(32 * var(--u)) calc(48 * var(--u)); }
+    .exp-title { font-size: calc(96 * var(--u)); margin-bottom: calc(36 * var(--u)); }
+    .group { font-size: calc(11 * var(--u)); }
+    .head { grid-template-columns: 1fr calc(36 * var(--u)); padding: calc(22 * var(--u)) 0; }
+    .plus { width: calc(36 * var(--u)); height: calc(36 * var(--u)); }
+    .date { font-size: calc(12 * var(--u)); }
+    .role { font-size: calc(26 * var(--u)); }
+    .org { font-size: calc(16 * var(--u)); }
+    .detail p { font-size: calc(15 * var(--u)); }
+    .langs { font-size: calc(16 * var(--u)); }
+  }
+</style>
+
+<script>
+  import { compact } from '../../scripts/core';
+  // open by default (no-JS and stacked layouts); desktop starts collapsed and toggles on click / Enter / Space
+  document.querySelectorAll<HTMLButtonElement>('.exp button.head').forEach((b) => {
+    if (!compact()) b.setAttribute('aria-expanded', 'false');
+    b.addEventListener('click', () => b.setAttribute('aria-expanded', String(b.getAttribute('aria-expanded') !== 'true')));
+  });
+</script>

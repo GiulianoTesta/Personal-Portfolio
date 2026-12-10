@@ -1,0 +1,240 @@
+---
+// Selected work as an arc list: one entry per project, titles turn along an arc beside the project preview
+// (driven by scripts/arclist.ts). Projects come from i18n work.projects. A single project gets the featured layout.
+import { t, href, asset, type Lang } from '../../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t[lang].work;
+const projects = s.projects.map((p) => ({ ...p, url: href(lang, p.page), tags: `${p.role} / ${p.stack}` }));
+const first = projects[0];
+const featured = projects.length === 1;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<section class:list={['section', 'work', { 'feat-mode': featured }]} id="work" aria-labelledby="work-title">
+  <div class="panel work-panel">
+    <div class="sheen" aria-hidden="true"></div>
+    <div class="frame">
+      <p class="label sec-label reveal" id="work-title">{s.label}</p>
+
+      {featured ? (
+      <article class="feat">
+        <div class="lens">
+          <a class="preview" href={first.url} data-cursor="view" aria-label={`${s.cta}: ${first.title}`}>
+            <img class="shot on" src={asset(first.img)} alt="" width="1440" height="900" decoding="async" />
+          </a>
+        </div>
+        <div class="feat-body">
+          <h3 class="feat-title reveal"><span class="n">01</span>{first.title}</h3>
+          <p class="sub reveal">{first.sub}</p>
+          <dl class="facts reveal">
+            <div><dt class="label">{s.facts.role}</dt><dd>{first.role}</dd></div>
+            <div><dt class="label">{s.facts.stack}</dt><dd>{first.stack}</dd></div>
+            <div><dt class="label">{s.facts.type}</dt><dd>{first.type}</dd></div>
+            <div><dt class="label">{s.facts.year}</dt><dd>{first.year}</dd></div>
+          </dl>
+          <div class="feat-ctas reveal">
+            <a class="pill pill-bone" href={first.url}>{s.cta}</a>
+            <a class="pill pill-glass" href={first.live} target="_blank" rel="noopener">{s.live}<svg class="ext" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 11 11 3M5 3h6v6" /></svg></a>
+          </div>
+        </div>
+      </article>
+      ) : (
+      <div class="arc">
+        <a class="preview" href={first.url} data-cursor="view" aria-label={`${s.cta}: ${first.title}`}>
+          {projects.map((p, i) => <img class:list={['shot', { on: i === 0 }]} src={asset(p.img)} alt="" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />)}
+        </a>
+
+        <ol class="titles reveal" aria-label={s.listLabel}>
+          {projects.map((p, i) => (
+            <li>
+              <button type="button" class:list={['t', { on: i === 0 }]} data-sub={p.sub} data-tags={p.tags} data-href={p.url} aria-current={i === 0 ? 'true' : undefined}>
+                <span class="n">{pad(i + 1)}</span><span class="w">{p.title}<span class="fill" aria-hidden="true">{p.title}</span></span>
+              </button>
+            </li>
+          ))}
+        </ol>
+
+        <div class="meta reveal">
+          <p class="count label"><b class="cur">01</b> / {pad(projects.length)}</p>
+          <span class="bar" aria-hidden="true"><i></i></span>
+          <p class="tags label">{first.tags}</p>
+          <p class="sub" aria-live="polite">{first.sub}</p>
+          <a class="pill pill-bone cta" href={first.url}>{s.cta}</a>
+        </div>
+      </div>
+      )}
+    </div>
+  </div>
+</section>
+
+<script>
+  import { reduced } from '../../scripts/core';
+  // specular sheen trails the pointer (mouse only, no reduced motion); moves by transform, one write per frame
+  const panel = document.querySelector<HTMLElement>('#work .work-panel');
+  const sheen = panel?.querySelector<HTMLElement>('.sheen');
+  if (panel && sheen && !reduced() && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    let raf = 0, x = 0, y = 0;
+    panel.addEventListener('pointermove', (e) => {
+      const r = panel.getBoundingClientRect();
+      x = e.clientX - r.left; y = e.clientY - r.top;
+      raf ||= requestAnimationFrame(() => { raf = 0; sheen.style.transform = `translate(${x}px, ${y}px)`; });
+    }, { passive: true });
+  }
+</script>
+
+<style>
+  /* section theme: change these to recolour the whole Work panel */
+  /* Liquid glass on rust. Layers: living rust/ember light (::before) → pointer sheen → content.
+     Glass is a material for the image tray (.lens) and the secondary control (.pill-glass), not for text. */
+  .work-panel {
+    --bg: color-mix(in srgb, var(--rust) 55%, #000); --fg: var(--bone); --muted: rgba(242, 239, 234, .74); --rule: rgba(242, 239, 234, .22); --accent: var(--bone); --off: rgba(242, 239, 234, .42);
+    isolation: isolate; color: var(--fg);
+    background: linear-gradient(160deg, color-mix(in srgb, var(--rust) 85%, #000) 0%, color-mix(in srgb, var(--rust) 50%, #000) 55%, color-mix(in srgb, var(--rust) 22%, var(--graphite)) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 1px rgba(255, 255, 255, .07);
+  }
+  .work-panel::before {
+    content: ""; position: absolute; inset: -15%; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(32% 38% at 78% 22%, rgba(255, 107, 53, .55), transparent 70%),
+      radial-gradient(36% 42% at 18% 82%, color-mix(in srgb, var(--rust) 100%, #fff 8%), transparent 70%),
+      radial-gradient(28% 30% at 50% 55%, rgba(13, 13, 13, .45), transparent 70%);
+    filter: blur(30px); animation: lg-drift 26s ease-in-out infinite alternate;
+  }
+  @keyframes lg-drift { to { transform: translate3d(-5%, 4%, 0) rotate(6deg) scale(1.06); } }
+  /* soft specular light, follows the pointer (script below) */
+  .sheen { position: absolute; z-index: 0; left: 0; top: 0; width: calc(900 * var(--u)); height: calc(900 * var(--u)); margin: calc(-450 * var(--u)) 0 0 calc(-450 * var(--u)); border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, rgba(255, 255, 255, .11), transparent 62%); transform: translate(calc(1100 * var(--u)), calc(120 * var(--u))); transition: transform 1.1s cubic-bezier(.2, .7, .2, 1); }
+  .frame { z-index: 1; }
+
+  /* specular rim shared by the glass pieces: bright top-left and bottom-right edges, clear middle */
+  .lens::before, .pill-glass::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
+    background: linear-gradient(140deg, rgba(255, 255, 255, .75), rgba(255, 255, 255, .1) 32%, rgba(255, 255, 255, 0) 58%, rgba(255, 255, 255, .4));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+  .lens {
+    position: relative; padding: calc(10 * var(--u)); border-radius: calc(34 * var(--u));
+    background: linear-gradient(135deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .04) 50%, rgba(255, 255, 255, .09));
+    -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%);
+    box-shadow: 0 40px 70px -30px rgba(0, 0, 0, .6), inset 0 1px 1px rgba(255, 255, 255, .3), inset 0 -2px 6px rgba(0, 0, 0, .2);
+  }
+  .lens .preview { border-radius: calc(24 * var(--u)); box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); }
+  .pill-glass {
+    position: relative; color: var(--fg); background: rgba(255, 255, 255, .1);
+    -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 10px 24px -10px rgba(0, 0, 0, .5);
+  }
+  .pill-glass:hover { background: rgba(255, 255, 255, .18); }
+
+  :global(html.rm) .work-panel::before { animation: none; }
+  :global(html.rm) .sheen { transition: none; }
+  @media (prefers-reduced-transparency: reduce) {
+    .lens { background: color-mix(in srgb, var(--rust) 40%, #000); -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .pill-glass { background: rgba(0, 0, 0, .3); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
+  .frame { position: absolute; top: 0; bottom: 0; left: 50%; width: calc(1408 * var(--u)); margin-left: calc(-704 * var(--u)); }
+  .sec-label { position: absolute; left: calc(80 * var(--u)); top: calc(64 * var(--u)); color: var(--muted); }
+
+  /* preview: one image per project, the active one comes in out of a soft blur */
+  .preview { position: absolute; z-index: 2; left: calc(80 * var(--u)); top: calc(150 * var(--u)); width: calc(660 * var(--u)); height: calc(430 * var(--u)); border-radius: calc(24 * var(--u)); overflow: hidden; background: var(--graphite-2); box-shadow: 0 0 0 1px var(--rule); }
+  .shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; opacity: 0; filter: blur(10px); transform: scale(1.04); transition: opacity .6s var(--ease), filter .6s var(--ease), transform .9s var(--ease); }
+  .shot.on { opacity: 1; filter: none; transform: none; }
+  .preview:hover .shot.on { transform: scale(1.02); }
+  :global(html.js:not(.show)) .preview { visibility: hidden; }
+
+  /* titles: placed along the arc by script; each li is anchored on the arc's centre line (level with the preview's centre) */
+  .titles { position: absolute; z-index: 3; left: calc(820 * var(--u)); top: calc(115 * var(--u)); width: calc(520 * var(--u)); height: calc(500 * var(--u)); margin: 0; padding: 0; list-style: none; touch-action: none; user-select: none; }
+  .titles li { position: absolute; left: 0; top: 50%; transform-origin: 0 50%; will-change: transform, opacity; }
+  .t { display: flex; align-items: flex-start; gap: calc(14 * var(--u)); padding: 0; border: 0; background: none; cursor: pointer; font: 760 calc(64 * var(--u)) / 1 var(--sans); letter-spacing: -0.035em; text-transform: uppercase; white-space: nowrap; color: var(--off); transition: color .3s var(--ease); }
+  .t .n { font: 400 calc(12 * var(--u)) / 1 var(--mono); letter-spacing: .08em; padding-top: calc(6 * var(--u)); color: inherit; }
+  .t.on { color: var(--fg); }
+  .t.on .n { color: var(--accent); }
+  .t:focus-visible { outline: 2px solid var(--ember); outline-offset: calc(6 * var(--u)); border-radius: 4px; }
+  .w { position: relative; display: block; }
+  /* active title fills with ember, left to right, as the autoplay timer runs */
+  .fill { position: absolute; inset: 0; color: var(--accent); clip-path: inset(0 100% 0 0); pointer-events: none; }
+
+  .meta { position: absolute; z-index: 3; left: calc(80 * var(--u)); top: calc(616 * var(--u)); width: calc(660 * var(--u)); display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: calc(18 * var(--u)); row-gap: calc(14 * var(--u)); }
+  .meta > :not(.count):not(.bar) { grid-column: 1 / -1; }
+  .meta p { margin: 0; }
+  .count { color: var(--muted); }
+  .count b { font-weight: 400; color: var(--fg); }
+  .bar { position: relative; height: 1px; background: var(--rule); overflow: hidden; }
+  .bar i { position: absolute; inset: 0; background: var(--ember); transform-origin: 0 50%; transform: scaleX(0); }
+  .tags { color: var(--muted); margin-top: calc(6 * var(--u)) !important; }
+  .sub { max-width: calc(520 * var(--u)); font-size: calc(16 * var(--u)); line-height: 1.45; color: var(--fg); letter-spacing: -0.01em; text-wrap: pretty; }
+  .cta { justify-self: start; height: calc(38 * var(--u)); font-size: calc(12 * var(--u)); margin-top: calc(6 * var(--u)); }
+  .cta[hidden] { display: none; }
+
+  :global(html.rm) .shot, :global(html.rm) .t { transition: none; }
+
+  /* featured: a single project, image left, facts and links right (flows instead of the arc's absolute layout) */
+  .work.feat-mode { height: auto; }
+  .feat-mode .work-panel { height: auto; }
+  .feat-mode .frame { position: relative; padding: calc(64 * var(--u)) calc(80 * var(--u)) calc(80 * var(--u)); }
+  .feat-mode .sec-label { position: static; }
+  .feat { display: grid; grid-template-columns: calc(800 * var(--u)) 1fr; column-gap: calc(64 * var(--u)); align-items: end; margin-top: calc(40 * var(--u)); }
+  .feat .preview { display: block; position: relative; left: auto; top: auto; width: 100%; height: auto; aspect-ratio: 1440 / 900; }
+  .feat-body { display: flex; flex-direction: column; gap: calc(22 * var(--u)); }
+  .feat-title { display: flex; align-items: flex-start; gap: calc(14 * var(--u)); margin: 0; font: 760 calc(64 * var(--u)) / .92 var(--sans); letter-spacing: -0.035em; text-transform: uppercase; color: var(--fg); }
+  .feat-title .n { font: 400 calc(12 * var(--u)) / 1 var(--mono); letter-spacing: .08em; padding-top: calc(6 * var(--u)); color: var(--accent); }
+  .facts { display: grid; gap: calc(10 * var(--u)); margin: 0; padding-top: calc(18 * var(--u)); border-top: 1px solid var(--rule); }
+  .facts div { display: grid; grid-template-columns: calc(76 * var(--u)) 1fr; align-items: baseline; }
+  .facts dt { color: var(--muted); }
+  .facts dd { margin: 0; font-size: calc(14.5 * var(--u)); }
+  .feat-ctas { display: flex; flex-wrap: wrap; gap: calc(8 * var(--u)); }
+  .ext { width: .8em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+
+  @media (max-width: 1023px) {
+    .work { height: calc(700 * var(--u)); }
+    .work-panel { height: calc(684 * var(--u)); }
+    .frame { left: 0; margin: 0; width: 100%; }
+    .sec-label { left: calc(16 * var(--u)); top: calc(20 * var(--u)); font-size: calc(10 * var(--u)); }
+    .preview { left: calc(16 * var(--u)); top: calc(50 * var(--u)); width: calc(358 * var(--u)); height: calc(240 * var(--u)); border-radius: calc(18 * var(--u)); }
+    /* horizontal arc under the image: swipe sideways, vertical scroll stays with the page */
+    .titles { left: 0; top: calc(306 * var(--u)); width: 100%; height: calc(90 * var(--u)); touch-action: pan-y; overflow: hidden; }
+    .titles li { left: 50%; top: calc(20 * var(--u)); transform-origin: 50% 50%; }
+    .t { font-size: calc(30 * var(--u)); gap: calc(8 * var(--u)); }
+    .t .n { font-size: calc(9 * var(--u)); padding-top: calc(3 * var(--u)); }
+    .meta { left: calc(16 * var(--u)); top: calc(404 * var(--u)); width: calc(358 * var(--u)); row-gap: calc(10 * var(--u)); }
+    .sub { font-size: calc(14 * var(--u)); }
+
+    .feat-mode .frame { padding: calc(20 * var(--u)) calc(16 * var(--u)) calc(24 * var(--u)); }
+    .lens { padding: calc(6 * var(--u)); border-radius: calc(22 * var(--u)); }
+    .lens .preview { border-radius: calc(16 * var(--u)); }
+    .feat { grid-template-columns: 1fr; row-gap: calc(22 * var(--u)); margin-top: calc(18 * var(--u)); }
+    .feat-body { gap: calc(16 * var(--u)); }
+    .feat-title { font-size: calc(34 * var(--u)); gap: calc(8 * var(--u)); }
+    .feat-title .n { font-size: calc(10 * var(--u)); padding-top: calc(3 * var(--u)); }
+    .facts { grid-template-columns: 1.6fr 1fr; gap: calc(14 * var(--u)); padding-top: calc(14 * var(--u)); }
+    .facts div { grid-template-columns: 1fr; row-gap: calc(4 * var(--u)); }
+    .facts dt { font-size: calc(9.5 * var(--u)); }
+    .facts dd { font-size: calc(13 * var(--u)); }
+  }
+
+  /* tablet: same stacked composition, larger type and a wider image */
+  @media (min-width: 600px) and (max-width: 1023px) {
+    .work:not(.feat-mode) { height: calc(980 * var(--u)); }
+    .work:not(.feat-mode) .work-panel { height: calc(964 * var(--u)); }
+    .sec-label { left: calc(32 * var(--u)); top: calc(32 * var(--u)); font-size: calc(11 * var(--u)); }
+    .preview { left: calc(32 * var(--u)); top: calc(70 * var(--u)); width: calc(704 * var(--u)); height: calc(440 * var(--u)); border-radius: calc(20 * var(--u)); }
+    .titles { top: calc(530 * var(--u)); height: calc(120 * var(--u)); }
+    .titles li { top: calc(28 * var(--u)); }
+    .t { font-size: calc(48 * var(--u)); }
+    .t .n { font-size: calc(11 * var(--u)); }
+    .meta { left: calc(32 * var(--u)); top: calc(660 * var(--u)); width: calc(704 * var(--u)); }
+    .sub { font-size: calc(16 * var(--u)); }
+
+    .feat-mode .frame { padding: calc(32 * var(--u)) calc(32 * var(--u)) calc(40 * var(--u)); }
+    .lens { padding: calc(8 * var(--u)); border-radius: calc(28 * var(--u)); }
+    .lens .preview { border-radius: calc(20 * var(--u)); }
+    .feat { row-gap: calc(32 * var(--u)); margin-top: calc(24 * var(--u)); }
+    .feat-body { gap: calc(22 * var(--u)); }
+    .feat-title { font-size: calc(60 * var(--u)); gap: calc(12 * var(--u)); }
+    .feat-title .n { font-size: calc(12 * var(--u)); padding-top: calc(6 * var(--u)); }
+    .facts { grid-template-columns: 1.8fr 1fr 1fr 1fr; }
+    .facts dt { font-size: calc(11 * var(--u)); }
+    .facts dd { font-size: calc(15 * var(--u)); }
+  }
+</style>

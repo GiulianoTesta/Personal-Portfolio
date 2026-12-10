@@ -1,0 +1,23 @@
+{
+  "react": 193,
+  "astro": null,
+  "vite": 267,
+  "javascript": 53,
+  "typescript": 211,
+  "html": 13,
+  "scss": 330,
+  "tailwind": 189,
+  "bootstrap": 264,
+  "node": 108,
+  "express": null,
+  "java": 29,
+  "c": 212,
+  "cpp": 206,
+  "postgresql": 225,
+  "mysql": 206,
+  "figma": 266,
+  "git": 4,
+  "github": null,
+  "vscode": 204,
+  "claude": 15
+}

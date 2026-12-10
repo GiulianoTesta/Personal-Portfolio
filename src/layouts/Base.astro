@@ -1,0 +1,50 @@
+---
+import '../styles/global.css';
+import { t, href, asset, type Lang } from '../i18n';
+interface Props { lang: Lang; path: string; title?: string }
+const { lang, path, title } = Astro.props;
+const s = t[lang];
+const pageTitle = title ? `${title} — Giuliano Testa` : s.htmlTitle;
+const canonical = new URL(href(lang, path), Astro.site).href;
+const fonts = `
+@font-face{font-family:'Archivo';src:url('${asset('/fonts/archivo.woff2')}') format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:'JetBrains Mono';src:url('${asset('/fonts/jetbrains-mono.woff2')}') format('woff2');font-weight:400 500;font-display:swap}`;
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={s.description} />
+    <meta name="theme-color" content="#0D0D0D" />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={new URL(href('en', path), Astro.site).href} />
+    <link rel="alternate" hreflang="it" href={new URL(href('it', path), Astro.site).href} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={s.description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <link rel="icon" href={asset('/favicon.svg')} type="image/svg+xml" />
+    <link rel="preload" href={asset('/fonts/archivo.woff2')} as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={fonts}></style>
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) { d.classList.add('show', 'rm'); return; }
+        d.classList.add('js');
+        // failsafe: if the intro never starts, show everything
+        window.__failsafe = setTimeout(function () { d.classList.add('show'); }, 6000);
+      })();
+    </script>
+  </head>
+  <body>
+    <slot />
+    <div class="cursor" aria-hidden="true"><span>VIEW</span></div>
+    <script>
+      import { initSmoothScroll, initCursor } from '../scripts/core';
+      initSmoothScroll();
+      initCursor();
+    </script>
+  </body>
+</html>

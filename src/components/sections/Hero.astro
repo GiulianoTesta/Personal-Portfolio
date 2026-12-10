@@ -1,0 +1,122 @@
+---
+import Nav from '../Nav.astro';
+import Letters from '../ui/Letters.astro';
+import { t, contact, type Lang } from '../../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t[lang].hero;
+// exploded-view callouts (ids match the parts in scripts/monogram.ts)
+const parts = [['arc', 'A', 'Arc'], ['hook', 'B', 'Hook'], ['spur', 'C', 'Spur'], ['cap', 'D', 'Cap'], ['stem', 'E', 'Stem'], ['keys', 'F', 'Ember keys ×3']];
+const rays = ['0,300', '0,470', '90,924', '1408,300', '1408,470', '1318,924'];
+---
+<section class="section hero" id="top">
+  <div class="panel hero-panel">
+    <Nav lang={lang} path="/" />
+
+    <svg class="rays reveal" viewBox="0 0 1408 924" preserveAspectRatio="none" aria-hidden="true">
+      <g>{rays.map((p) => <line x1="704" y1="610" x2={p.split(',')[0]} y2={p.split(',')[1]} pathLength="1" />)}</g>
+    </svg>
+    <div class="vp" aria-hidden="true"></div>
+
+    <div class="mono" aria-hidden="true">
+      <div class="mono-fallback"><Letters text="GT" stencil /></div>
+      <div class="xv">
+        <svg class="xv-lines">{parts.map(([id]) => <g data-id={id}><line /><circle r="3" /></g>)}</svg>
+        {parts.map(([id, code, name]) => <span class="xv-tag" data-id={id}><b>{code}</b>{name}</span>)}
+      </div>
+    </div>
+    <div class="xv-hud label" aria-hidden="true">
+      <span>Assembly <b class="xv-pct">000</b>%</span>
+    </div>
+
+    <p class="eyebrow label reveal">{s.eyebrow}</p>
+    <h1 class="headline">
+      <span class="line wipe l1"><Letters text={s.line1.toUpperCase()} /></span>
+      <span class="line wipe l2"><Letters text={s.pre.toUpperCase()} /><span class="stencil-word"><Letters text={s.stencil} stencil /></span><Letters text={s.post.toUpperCase()} /></span>
+    </h1>
+
+    <div class="ctas reveal">
+      <a class="pill pill-ember" href="#work">{s.seeWork}</a>
+      <a class="pill pill-bone" href={`mailto:${contact.email}`}>{t[lang].touch}</a>
+    </div>
+
+
+    <a class="cue reveal" href="#work"><span class="cue-in"><span class="label">{s.scroll}</span><i aria-hidden="true"></i></span></a>
+  </div>
+</section>
+
+<style>
+  .hero-panel { background: linear-gradient(180deg, #24201E 0%, #1A1817 45%, #111010 100%); }
+
+  .rays { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+  .rays line { stroke: var(--line); stroke-opacity: .65; stroke-width: 1.1px; vector-effect: non-scaling-stroke; }
+  /* distant ember light at the vanishing point: only lit during the intro (scripts/home.ts) */
+  .vp { position: absolute; z-index: 1; left: 50%; top: 66%; width: calc(360 * var(--u)); height: calc(360 * var(--u)); margin: calc(-180 * var(--u)) 0 0 calc(-180 * var(--u)); border-radius: 50%; background: radial-gradient(circle, rgba(255,107,53,.42) 0, rgba(255,107,53,.12) 22%, rgba(255,107,53,0) 62%); opacity: 0; pointer-events: none; }
+
+  .mono { position: absolute; z-index: 2; left: 50%; width: calc(820 * var(--u)); margin-left: calc(-410 * var(--u)); top: calc(340 * var(--u)); height: calc(540 * var(--u)); }
+  .mono :global(canvas) { width: 100%; height: 100%; display: block; }
+  .mono-fallback { position: absolute; inset: 0; display: grid; place-items: center; font-size: calc(300 * var(--u)); font-weight: 760; color: var(--graphite-2); letter-spacing: -0.04em; line-height: 1; }
+  .mono.gl .mono-fallback { display: none; }
+
+  .eyebrow { position: absolute; z-index: 4; top: calc(98 * var(--u)); left: 0; right: 0; text-align: center; }
+  .headline { position: absolute; z-index: 4; left: 0; right: 0; top: calc(124 * var(--u)); text-align: center; font-size: calc(64.5 * var(--u)); line-height: .93; font-weight: 760; letter-spacing: -0.035em; text-transform: uppercase; color: var(--bone); }
+  .stencil-word { position: relative; font-weight: 360; letter-spacing: -0.01em; color: var(--ember); }
+
+  /* DIGITAL power-on (driven by scripts/home.ts): letters start as unlit segments, the whole word switches on at once */
+  .stencil-word.pwr :global(.ch) { position: relative; color: #3a2b24; }
+  .stencil-word.pwr :global(.ch)::before, .stencil-word.pwr :global(.ch)::after {
+    content: attr(data-c); content: attr(data-c) / ""; position: absolute; inset: 0; color: var(--ember); opacity: 0;
+  }
+  .stencil-word.pwr :global(.ch)::before { -webkit-mask-image: linear-gradient(var(--a, 90deg), #000 var(--p, 100%), transparent var(--p, 100%)); mask-image: linear-gradient(var(--a, 90deg), #000 var(--p, 100%), transparent var(--p, 100%)); }
+  .stencil-word.pwr :global(.ch)::after { -webkit-mask-image: linear-gradient(var(--a, 90deg), transparent var(--p, 100%), #000 var(--p, 100%)); mask-image: linear-gradient(var(--a, 90deg), transparent var(--p, 100%), #000 var(--p, 100%)); }
+
+  .ctas { position: absolute; z-index: 4; top: calc(270 * var(--u)); left: 0; right: 0; display: flex; justify-content: center; gap: calc(8 * var(--u)); }
+
+  .cue { position: absolute; z-index: 4; left: 50%; bottom: calc(24 * var(--u)); transform: translateX(-50%); }
+  .cue-in { display: flex; flex-direction: column; align-items: center; gap: calc(12 * var(--u)); }
+  .cue .label { font-size: calc(13 * var(--u)); letter-spacing: .14em; color: var(--bone); transition: color .2s var(--ease); }
+  .cue:hover .label { color: var(--ember); }
+  .cue i { position: relative; display: block; width: 2px; height: calc(60 * var(--u)); overflow: hidden; border-radius: 2px; background: #3a3532; }
+  .cue i::after { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 40%; background: var(--ember); box-shadow: 0 0 calc(8 * var(--u)) rgba(255, 107, 53, .6); animation: cue 2.4s cubic-bezier(.65, 0, .35, 1) infinite; }
+  @keyframes cue { from { transform: translateY(-100%); } to { transform: translateY(250%); } }
+  :global(html.rm) .cue i::after { animation: none; transform: none; }
+
+  /* exploded-view intro overlay (driven by scripts/home.ts) */
+  .xv, .xv-hud { display: none; }
+  :global(html.xv-on) .xv { display: block; position: absolute; inset: 0; pointer-events: none; }
+  .xv-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .xv-lines line { stroke: var(--ash); stroke-width: 1; opacity: .55; }
+  .xv-lines circle { fill: var(--ember); }
+  .xv-tag { position: absolute; left: 0; top: 0; display: inline-flex; align-items: center; gap: .7em; white-space: nowrap; font: 400 calc(11 * var(--u)) var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--bone); }
+  .xv-tag b { display: inline-grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: 50%; font-weight: 500; color: var(--obsidian); background: var(--bone); }
+  .xv-tag[data-id=keys] b { background: var(--ember); }
+  :global(html.xv-on) .xv-hud { display: flex; position: absolute; z-index: 5; left: 0; right: 0; bottom: calc(44 * var(--u)); justify-content: center; font-size: calc(16 * var(--u)); }
+  .xv-pct { font-weight: 500; color: var(--ember); font-variant-numeric: tabular-nums; }
+
+  @media (max-width: 1023px) {
+    .xv-tag { font-size: calc(8.5 * var(--u)); }
+    :global(html.xv-on) .xv-hud { bottom: calc(40 * var(--u)); font-size: calc(13 * var(--u)); }
+    .hero { height: max(calc(820 * var(--u)), 100svh); }
+    .hero-panel { height: calc(100% - 8 * var(--u)); }
+    .eyebrow { top: calc(54 * var(--u)); font-size: calc(9.5 * var(--u)); }
+    .headline { top: calc(72 * var(--u)); font-size: calc(22.5 * var(--u)); }
+    .ctas { top: calc(148 * var(--u)); }
+    .mono { top: calc(200 * var(--u)); width: calc(390 * var(--u)); margin-left: calc(-195 * var(--u)); height: calc(380 * var(--u)); }
+    .mono-fallback { font-size: calc(170 * var(--u)); }
+    .cue { bottom: calc(28 * var(--u)); }
+    .cue .label { font-size: calc(11 * var(--u)); }
+    .cue i { height: calc(44 * var(--u)); }
+  }
+  @media (min-width: 600px) and (max-width: 1023px) {
+    .xv-tag { font-size: calc(10 * var(--u)); }
+    :global(html.xv-on) .xv-hud { bottom: calc(48 * var(--u)); font-size: calc(15 * var(--u)); }
+    .eyebrow { top: calc(92 * var(--u)); font-size: calc(11.5 * var(--u)); }
+    .headline { top: calc(118 * var(--u)); font-size: calc(42 * var(--u)); }
+    .ctas { top: calc(232 * var(--u)); }
+    .mono { top: calc(310 * var(--u)); width: calc(720 * var(--u)); margin-left: calc(-360 * var(--u)); height: calc(560 * var(--u)); }
+    .mono-fallback { font-size: calc(260 * var(--u)); }
+    .cue { bottom: calc(32 * var(--u)); }
+    .cue .label { font-size: calc(12 * var(--u)); }
+    .cue i { height: calc(56 * var(--u)); }
+  }
+</style>

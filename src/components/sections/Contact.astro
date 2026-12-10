@@ -1,0 +1,65 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import Letters from '../ui/Letters.astro';
+import Icon from '../ui/Icon.astro';
+import { t, asset, contact, type Lang } from '../../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t[lang].contact;
+const hasCv = fs.existsSync(path.join(process.cwd(), 'public', contact.cv));
+---
+<section class="section auto contact" id="contact" aria-labelledby="contact-title">
+  <div class="panel contact-panel">
+    <p class="label">{s.label}</p>
+    <h2 class="c-title" id="contact-title">
+      <span class="line wipe k1"><Letters text={s.line1.toUpperCase()} /></span>
+      <span class="line wipe k2"><Letters text={s.pre.toUpperCase()} /><span class="sw"><Letters text={s.stencil} stencil /></span></span>
+    </h2>
+    <div class="c-body">
+      <p class="note io">{s.note}</p>
+      <a class="mail io hit" href={`mailto:${contact.email}`}>{contact.email}</a>
+      <div class="links io">
+        <a class="pill pill-ink" href={contact.linkedin} target="_blank" rel="noopener">LinkedIn <svg class="ext" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 11 11 3M5 3h6v6" /></svg></a>
+        <a class="pill pill-ink" href={contact.github} target="_blank" rel="noopener"><Icon name="siGithub" size="1.1em" />GitHub</a>
+        {hasCv && <a class="pill pill-bone" href={asset(contact.cv)} download>{t[lang].cv}</a>}
+      </div>
+    </div>
+    <footer class="foot"><span>© 2026 — {s.rights}</span><a class="hit" href="#top">Top ↑</a></footer>
+  </div>
+</section>
+
+<style>
+  .contact { padding: calc(16 * var(--u)) 0; }
+  .contact-panel { background: var(--ember); color: var(--obsidian); padding: calc(72 * var(--u)) calc(80 * var(--u)) calc(36 * var(--u)); }
+  .contact-panel .label { color: var(--obsidian); opacity: .75; }
+  .c-title { margin-top: calc(18 * var(--u)); font-size: calc(150 * var(--u)); line-height: .9; font-weight: 760; letter-spacing: -0.045em; }
+  .sw { font-weight: 360; letter-spacing: -0.01em; }
+  .c-body { display: grid; grid-template-columns: calc(360 * var(--u)) 1fr; gap: calc(24 * var(--u)) calc(64 * var(--u)); align-items: end; margin-top: calc(64 * var(--u)); }
+  .note { font-size: calc(17 * var(--u)); line-height: 1.45; text-wrap: pretty; }
+  .mail { justify-self: end; font-size: calc(44 * var(--u)); font-weight: 560; letter-spacing: -0.03em; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 2px no-repeat; padding-bottom: 4px; transition: background-size .4s var(--ease); overflow-wrap: anywhere; }
+  .mail:hover { background-size: 0 2px; background-position: 100% 100%; }
+  .links { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: calc(8 * var(--u)); }
+  .ext { width: .8em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+  .foot { display: flex; justify-content: space-between; margin-top: calc(96 * var(--u)); padding-top: calc(20 * var(--u)); border-top: 1px solid rgba(13, 13, 13, .25); font: 400 calc(12 * var(--u)) var(--mono); }
+  .foot a:hover { text-decoration: underline; }
+  .contact :global(:focus-visible) { outline-color: var(--obsidian); }
+
+  @media (max-width: 1023px) {
+    .contact { padding: calc(8 * var(--u)) 0; }
+    .contact-panel { padding: calc(32 * var(--u)) calc(16 * var(--u)) calc(20 * var(--u)); }
+    .c-title { font-size: calc(46 * var(--u)); } /* "GET IN TOUCH" ≈ 7.3em wide: fits the 358u content box */
+    .c-body { grid-template-columns: 1fr; margin-top: calc(32 * var(--u)); }
+    .note { font-size: calc(14 * var(--u)); }
+    .mail { justify-self: start; font-size: calc(19 * var(--u)); }
+    .foot { margin-top: calc(48 * var(--u)); font-size: calc(10 * var(--u)); }
+  }
+  @media (min-width: 600px) and (max-width: 1023px) {
+    .contact-panel { padding: calc(40 * var(--u)) calc(32 * var(--u)) calc(28 * var(--u)); }
+    .c-title { font-size: calc(88 * var(--u)); }
+    .c-body { margin-top: calc(44 * var(--u)); }
+    .note { font-size: calc(16 * var(--u)); max-width: 46ch; }
+    .mail { font-size: calc(30 * var(--u)); }
+    .foot { margin-top: calc(64 * var(--u)); font-size: calc(11 * var(--u)); }
+  }
+</style>

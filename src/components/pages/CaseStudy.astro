@@ -1,0 +1,166 @@
+---
+import Base from '../../layouts/Base.astro';
+import Nav from '../Nav.astro';
+import Letters from '../ui/Letters.astro';
+import Contact from '../sections/Contact.astro';
+import { t, href, asset, type Lang } from '../../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t[lang].cs;
+// full-section captures of senpaitattoo.it (CSS px, files are 2x): shown whole, never cropped
+const SIZES: Record<string, [number, number]> = {
+  patto: [1440, 765], cast: [1440, 976], stili: [1440, 964], process: [1440, 900], tavole: [1440, 1562], prenota: [1440, 863],
+};
+---
+<Base lang={lang} path="/work/senpai-tattoo" title="Senpai Tattoo Studio">
+  <main>
+    <section class="section cs-hero" id="top">
+      <div class="panel cs-panel">
+        <Nav lang={lang} path="/work/senpai-tattoo" home={false} />
+        <a class="back label reveal hit" href={`${href(lang)}#work`}>← {s.back}</a>
+        <p class="kicker label reveal">{s.kicker}</p>
+        <h1 class="cs-title">
+          <span class="line wipe h1a"><Letters text={s.title.toUpperCase()} /></span>
+          <span class="line wipe h1b"><span class="sw"><Letters text={s.stencil} stencil /></span></span>
+        </h1>
+        <dl class="meta reveal">
+          {s.meta.map(([k, v]) => <div><dt class="label">{k}</dt><dd>{v}</dd></div>)}
+          <div><dt class="label">Live</dt><dd><a href="https://senpaitattoo.it/" target="_blank" rel="noopener">senpaitattoo.it ↗</a></dd></div>
+        </dl>
+        <div class="shot reveal">
+          <img src={asset('/work/senpai/hero.jpg')} alt="Senpai Tattoo Studio homepage" width="1440" height="900" decoding="async" />
+        </div>
+      </div>
+    </section>
+
+    <section class="section auto cs-body">
+      <div class="panel cs-body-panel">
+        {s.blocks.map((b, i) => (
+          <article class:list={['block', { flip: i % 2 === 1 }]}>
+            <div class="txt io">
+              <p class="label">0{i + 1}</p>
+              <h2>{b.h}</h2>
+              <p>{b.p}</p>
+            </div>
+            <figure class="img strip" data-cursor="view">
+              <img src={asset(`/work/senpai/${b.img}.jpg`)} alt={b.alt} width={SIZES[b.img]?.[0] ?? 1440} height={SIZES[b.img]?.[1] ?? 900} loading="lazy" decoding="async" />
+            </figure>
+          </article>
+        ))}
+        <div class="did io">
+          <h2>{s.did}</h2>
+          <ul>{s.didList.map((d) => <li>{d}</li>)}</ul>
+          <div class="did-ctas">
+            <a class="pill pill-ember" href="https://senpaitattoo.it/" target="_blank" rel="noopener">{s.live} ↗</a>
+            <a class="pill pill-ghost" href={`${href(lang)}#work`}>{s.back}</a>
+          </div>
+          <p class="label">{s.next}</p>
+        </div>
+      </div>
+    </section>
+
+    <Contact lang={lang} />
+  </main>
+
+  <script>
+    import { reduced, fade, letterWipe, stripReveal, unit, wait, EASE } from '../../scripts/core';
+    const rm = reduced();
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target);
+      if (e.target.classList.contains('strip')) {
+        const img = e.target.querySelector('img')!;
+        stripReveal(img, { duration: 520, pitch: 40 * unit(), ease: EASE.out });
+      } else e.target.classList.add('in');
+    }), { rootMargin: '0px 0px -12% 0px' });
+    document.querySelectorAll('.io, .strip').forEach((el) => io.observe(el));
+
+    if (!rm) {
+      (async () => {
+        await document.fonts.ready;
+        clearTimeout((window as any).__failsafe);
+        document.querySelectorAll('.cs-hero .reveal').forEach((el, i) => setTimeout(() => fade(el, 550), i * 60));
+        await wait(200);
+        letterWipe(document.querySelector('.h1a'), 22);
+        await wait(120);
+        letterWipe(document.querySelector('.h1b'), 45);
+        const k = new IntersectionObserver(async ([e]) => {
+          if (!e.isIntersecting) return;
+          k.disconnect();
+          letterWipe(document.querySelector('.k1'), 24);
+          await wait(120);
+          letterWipe(document.querySelector('.k2'), 45);
+        }, { threshold: 0.35 });
+        k.observe(document.querySelector('.contact')!);
+      })();
+    }
+  </script>
+</Base>
+
+<style>
+  .cs-panel { background: linear-gradient(180deg, #24201E 0%, #1A1817 50%, #111010 100%); }
+  .back { position: absolute; z-index: 5; left: calc(40 * var(--uw)); top: calc(92 * var(--u)); color: var(--ash); }
+  .back:hover { color: var(--ember); }
+  .kicker { position: absolute; z-index: 4; pointer-events: none; left: 0; right: 0; top: calc(98 * var(--u)); text-align: center; color: var(--ember); }
+  .cs-title { position: absolute; z-index: 4; left: 0; right: 0; top: calc(124 * var(--u)); text-align: center; font-size: calc(110 * var(--u)); line-height: .9; font-weight: 760; letter-spacing: -0.045em; }
+  .sw { font-weight: 360; letter-spacing: -0.01em; color: var(--ember); }
+  .meta { position: absolute; z-index: 4; left: 0; right: 0; top: calc(352 * var(--u)); margin: 0; display: flex; justify-content: center; gap: calc(56 * var(--u)); }
+  .meta div { display: flex; flex-direction: column; gap: calc(6 * var(--u)); }
+  .meta dd { margin: 0; font-size: calc(15 * var(--u)); font-weight: 500; }
+  .meta a { color: var(--ember); }
+  .meta a:hover { text-decoration: underline; }
+  .shot { position: absolute; z-index: 3; left: 50%; width: calc(1040 * var(--u)); margin-left: calc(-520 * var(--u)); top: calc(450 * var(--u)); height: calc(650 * var(--u)); border-radius: calc(20 * var(--u)) calc(20 * var(--u)) 0 0; overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
+  .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+
+  .cs-body { padding-top: calc(16 * var(--u)); }
+  .cs-body-panel { padding: calc(96 * var(--u)) calc(80 * var(--u)); display: flex; flex-direction: column; gap: calc(120 * var(--u)); }
+  .block { display: grid; grid-template-columns: calc(380 * var(--u)) 1fr; gap: calc(72 * var(--u)); align-items: center; }
+  .block.flip { grid-template-columns: 1fr calc(380 * var(--u)); }
+  .block.flip .txt { order: 2; }
+  .txt h2 { margin: calc(12 * var(--u)) 0 calc(18 * var(--u)); font-size: calc(40 * var(--u)); line-height: 1; font-weight: 720; letter-spacing: -0.035em; text-wrap: balance; }
+  .txt p:not(.label) { font-size: calc(16 * var(--u)); line-height: 1.55; color: var(--ash); text-wrap: pretty; }
+  .img { margin: 0; border-radius: calc(18 * var(--u)); overflow: hidden; background: var(--graphite-2); box-shadow: 0 0 0 1px var(--line); }
+  .img img { display: block; width: 100%; height: auto; }
+  :global(html.js:not(.show)) .strip img { visibility: hidden; }
+
+  .did { border-top: 1px solid var(--line); padding-top: calc(48 * var(--u)); display: grid; grid-template-columns: calc(380 * var(--u)) 1fr; gap: calc(24 * var(--u)) calc(72 * var(--u)); }
+  .did h2 { font-size: calc(40 * var(--u)); font-weight: 720; letter-spacing: -0.035em; }
+  .did ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: calc(12 * var(--u)) calc(24 * var(--u)); font-size: calc(17 * var(--u)); }
+  .did li::before { content: '—'; color: var(--ember); margin-right: .6em; }
+  .did-ctas { grid-column: 2; display: flex; gap: calc(8 * var(--u)); flex-wrap: wrap; }
+  .did > .label { grid-column: 2; }
+
+  @media (max-width: 1023px) {
+    .cs-hero { height: calc(700 * var(--u)); }
+    .cs-panel { height: calc(692 * var(--u)); }
+    .back { left: calc(16 * var(--u)); top: calc(56 * var(--u)); font-size: calc(10 * var(--u)); }
+    .kicker { top: calc(96 * var(--u)); font-size: calc(10 * var(--u)); }
+    .cs-title { top: calc(120 * var(--u)); font-size: calc(50 * var(--u)); }
+    .meta { top: calc(240 * var(--u)); flex-wrap: wrap; gap: calc(14 * var(--u)) calc(22 * var(--u)); padding: 0 calc(16 * var(--u)); justify-content: flex-start; }
+    .meta dd { font-size: calc(12.5 * var(--u)); }
+    .meta :global(.label) { font-size: calc(9.5 * var(--u)); }
+    .shot { width: calc(350 * var(--u)); margin-left: calc(-175 * var(--u)); top: calc(420 * var(--u)); height: calc(280 * var(--u)); border-radius: calc(14 * var(--u)) calc(14 * var(--u)) 0 0; }
+    .cs-body-panel { padding: calc(40 * var(--u)) calc(16 * var(--u)); gap: calc(56 * var(--u)); }
+    .block, .block.flip, .did { grid-template-columns: 1fr; gap: calc(20 * var(--u)); }
+    .block.flip .txt { order: 0; }
+    .txt h2, .did h2 { font-size: calc(28 * var(--u)); }
+    .txt p:not(.label) { font-size: calc(14 * var(--u)); }
+    .did ul { grid-template-columns: 1fr; font-size: calc(14 * var(--u)); }
+    .did-ctas, .did > .label { grid-column: 1; }
+  }
+  @media (min-width: 600px) and (max-width: 1023px) {
+    .cs-hero { height: calc(1000 * var(--u)); }
+    .cs-panel { height: calc(984 * var(--u)); }
+    .back { left: calc(28 * var(--u)); top: calc(84 * var(--u)); font-size: calc(11 * var(--u)); }
+    .kicker { top: calc(126 * var(--u)); font-size: calc(11 * var(--u)); }
+    .cs-title { top: calc(156 * var(--u)); font-size: calc(92 * var(--u)); }
+    .meta { top: calc(350 * var(--u)); padding: 0 calc(32 * var(--u)); gap: calc(18 * var(--u)) calc(40 * var(--u)); }
+    .meta dd { font-size: calc(15 * var(--u)); }
+    .meta :global(.label) { font-size: calc(11 * var(--u)); }
+    .shot { width: calc(704 * var(--u)); margin-left: calc(-352 * var(--u)); top: calc(520 * var(--u)); height: calc(464 * var(--u)); border-radius: calc(18 * var(--u)) calc(18 * var(--u)) 0 0; }
+    .cs-body-panel { padding: calc(56 * var(--u)) calc(32 * var(--u)); gap: calc(80 * var(--u)); }
+    .txt h2, .did h2 { font-size: calc(40 * var(--u)); }
+    .txt p:not(.label) { font-size: calc(16 * var(--u)); }
+    .did ul { grid-template-columns: 1fr 1fr; font-size: calc(16 * var(--u)); }
+  }
+</style>

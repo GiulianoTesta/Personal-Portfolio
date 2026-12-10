@@ -1,0 +1,23 @@
+---
+// Renders every character as its own inline-block span (for letter wipes).
+// `stencil` cuts each letter with a thin mask gap; position per glyph below.
+interface Props { text: string; stencil?: boolean; space?: string }
+const { text, stencil = false, space } = Astro.props;
+
+// [direction, % of letter box]: v = vertical gap (90deg mask), h = horizontal gap (180deg)
+const CUTS: Record<string, [string, number]> = {
+  W: ['v', 50], O: ['v', 50], R: ['v', 29], K: ['v', 27], U: ['v', 50], T: ['h', 21],
+  F: ['v', 29], E: ['v', 29], S: ['v', 50], H: ['v', 29], I: ['h', 52], Y: ['h', 50],
+  N: ['v', 29], X: ['h', 50], C: ['v', 52], A: ['h', 62], D: ['v', 29], G: ['v', 52],
+  L: ['v', 29], P: ['v', 29], B: ['v', 29], M: ['v', 50], V: ['h', 50], J: ['v', 60],
+  Q: ['v', 50], Z: ['h', 50],
+};
+const chars = [...text];
+---
+{chars.map((c) => {
+  if (c === ' ') return <span class="ch sp" style={space ? `width:${space}` : undefined}>&nbsp;</span>;
+  const cut = stencil ? CUTS[c.toUpperCase()] : undefined;
+  return cut
+    ? <span class="ch st" data-c={c} style={`--a:${cut[0] === 'v' ? '90deg' : '180deg'};--p:${cut[1]}%`}>{c}</span>
+    : <span class="ch" data-c={stencil ? c : undefined}>{c}</span>;
+})}

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="400" height="500">
+<defs><radialGradient id="g" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="#2E2A27"/><stop offset="1" stop-color="#191919"/></radialGradient></defs>
+<rect width="400" height="500" fill="url(#g)"/>
+<rect x="0.5" y="0.5" width="399" height="499" fill="none" stroke="#2E2B29"/>
+<circle cx="200" cy="250" r="112" fill="none" stroke="#2E2B29" stroke-width="1.5"/>
+<g transform="translate(152 178) scale(2.526315789473684)"><path fill="#1ABCFE" d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0z"/><path fill="#0ACF83" d="M0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 1 1-19 0z"/><path fill="#FF7262" d="M19 0v19h9.5a9.5 9.5 0 1 0 0-19H19z"/><path fill="#F24E1E" d="M0 9.5A9.5 9.5 0 0 0 9.5 19H19V0H9.5A9.5 9.5 0 0 0 0 9.5z"/><path fill="#A259FF" d="M0 28.5A9.5 9.5 0 0 0 9.5 38H19V19H9.5A9.5 9.5 0 0 0 0 28.5z"/></g>
+<rect x="352" y="452" width="20" height="20" rx="10" fill="#FF6B35"/>
+</svg>
