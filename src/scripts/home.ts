@@ -266,7 +266,8 @@ function initMarquee(rm: boolean) {
   requestAnimationFrame(frame);
   if (rm) { addEventListener('resize', () => requestAnimationFrame(frame)); return; }
 
-  onSettle(sec, 0.15, 0.4, async () => {
+  // stacked layouts: the header sits at the top of a short section, so wipe it in as soon as it scrolls into view
+  onSettle(sec, compact() ? 0.75 : 0.15, 0.4, async () => {
     fade($('.tag', sec), 150);
     await wait(150);
     letterWipe($('.t1', sec), 18);

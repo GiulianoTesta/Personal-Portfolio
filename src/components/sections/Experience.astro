@@ -102,10 +102,9 @@ const groups = [
 </style>
 
 <script>
-  import { compact } from '../../scripts/core';
-  // open by default (no-JS and stacked layouts); desktop starts collapsed and toggles on click / Enter / Space
+  // open by default without JS; with JS every row starts collapsed and toggles on click / Enter / Space
   document.querySelectorAll<HTMLButtonElement>('.exp button.head').forEach((b) => {
-    if (!compact()) b.setAttribute('aria-expanded', 'false');
+    b.setAttribute('aria-expanded', 'false');
     b.addEventListener('click', () => b.setAttribute('aria-expanded', String(b.getAttribute('aria-expanded') !== 'true')));
   });
 </script>
