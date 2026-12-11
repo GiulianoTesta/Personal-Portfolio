@@ -37,7 +37,8 @@ const reps = [0, 1, 2, 3, 4, 5];
     </div>
 
     <div class="ring">
-      <PerspectiveGallery client:visible items={items} label={s.groups.join(', ')} />
+      {/* client:idle, not :visible: until hydration the cards are stacked unpositioned, which showed as a pile on scroll-in */}
+      <PerspectiveGallery client:idle items={items} label={s.groups.join(', ')} />
     </div>
   </div>
 </section>

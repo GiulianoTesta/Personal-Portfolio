@@ -311,7 +311,8 @@ async function explodedView(xv: Monogram, hero: HTMLElement, at: (ms: number) =>
 /** Work section entrance: the preview opens with the stripe mask, title list and texts fade in. */
 function workReveal() {
   const sec = $('.work')!;
-  onSettle(sec, 0.18, 0.3, () => {
+  // stacked layouts: the details sit below a tall preview, so start as soon as the section is well into view
+  onSettle(sec, compact() ? 0.7 : 0.18, 0.3, () => {
     const preview = $('.preview', sec)!;
     stripReveal(preview, { duration: 470, pitch: 40 * unit(), ease: EASE.out }).then(() => (preview.style.visibility = 'visible'));
     $$('.reveal', sec).forEach((el) => fade(el, 500, 'cubic-bezier(.45,0,.35,1)'));

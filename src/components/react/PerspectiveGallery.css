@@ -14,6 +14,8 @@
   pointer-events: none; /* side cards sit behind the stage plane (negative z): let hits reach them */
 }
 .pg-slot { pointer-events: auto; touch-action: pan-y; }
+/* before hydration the slots have no inline transform and would pile up in the centre: keep them hidden */
+html.js .pg-slot:not([style]) { opacity: 0; }
 .pg-slot {
   position: absolute; left: 50%; top: 0; height: 100%;
   width: calc(240 * var(--u)); margin-left: calc(-120 * var(--u)); will-change: transform;

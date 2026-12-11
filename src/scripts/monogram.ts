@@ -293,7 +293,9 @@ export async function mountMonogram(host: HTMLElement, opts: { still: boolean; e
   };
 
   const v = new Vector3();
-  let leave = 0;
+  // leave = smoothed copy of leaveTarget (set from scroll): touch scrolling reports position in uneven steps,
+  // following it with a little lag keeps the take-apart fluid instead of stepping with the finger
+  let leave = 0, leaveTarget = 0;
   const controller: Monogram = {
     intro: () => {
       if (!playIntro || clock >= INTRO.end) return Promise.resolve();
@@ -315,7 +317,7 @@ export async function mountMonogram(host: HTMLElement, opts: { still: boolean; e
       });
     },
     amount: () => explodeAvg,
-    setLeave: (p) => { leave = p; },
+    setLeave: (p) => { leaveTarget = p; },
   };
 
   const dispose = () => {
@@ -357,6 +359,8 @@ export async function mountMonogram(host: HTMLElement, opts: { still: boolean; e
     const w = span(clock, INTRO.settle - 600, INTRO.end);
     ry += ((px * 0.22 + Math.sin(t * 0.45) * 0.1) * w - ry) * k;
     rx += ((py * 0.1 + Math.cos(t * 0.35) * 0.04) * w - rx) * k;
+    leave += (leaveTarget - leave) * (1 - Math.pow(0.82, dt / 16.67));
+    if (Math.abs(leaveTarget - leave) < 1e-4) leave = leaveTarget;
     pose(clock);
     pivot.rotation.set(rx - 0.15 * leave, ry, 0);
     renderer.render(scene, camera);
