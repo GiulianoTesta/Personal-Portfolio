@@ -28,6 +28,7 @@ export async function initHome() {
   initHeroScroll(rm, monoReady);
 
   if (rm) return;
+  initPanelPulses();
   if (returning) {
     initPulses($('.hero')!);
     await document.fonts.ready;
@@ -305,6 +306,58 @@ async function explodedView(xv: Monogram, hero: HTMLElement, at: (ms: number) =>
     running = false;
     root.classList.remove('xv-on');
   });
+}
+
+/* ---------------- panel pulses ---------------- */
+/**
+ * The hero's ray pulses carry on through the page: whenever a section panel comes into view, two impulses
+ * leave the middle of its top edge (bottom edge when scrolling up), run around the border in opposite directions and fade where they meet on the
+ * opposite edge. One SVG rect per panel, drawn as a single dash (pathLength=1, gap = 1 - dash so it wraps seamlessly).
+ */
+function initPanelPulses() {
+  const NS = 'http://www.w3.org/2000/svg';
+  // scroll direction: scrolling down the impulses run top → bottom, scrolling up they run bottom → top
+  let lastY = scrollY, up = false;
+  addEventListener('scroll', () => { if (scrollY !== lastY) up = scrollY < lastY; lastY = scrollY; }, { passive: true });
+
+  const run = (panel: HTMLElement) => {
+    const w = panel.clientWidth, h = panel.clientHeight;
+    const r = Math.max(0, parseFloat(getComputedStyle(panel).borderTopLeftRadius) - 1);
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'panel-pulse');
+    svg.setAttribute('aria-hidden', 'true');
+    // perimeter of the inset rounded rect, to find where the top-centre sits along the path (which starts top-left after the corner)
+    const rw = w - 2, rh = h - 2, perim = 2 * (rw + rh - 4 * r) + 2 * Math.PI * r;
+    const top = (rw / 2 - r) / perim;
+    // start point: top centre, or bottom centre (half the perimeter further) when scrolling up; the dash pattern
+    // has period 1, so positions past 1 simply wrap
+    const start = up ? top + 0.5 : top;
+    const anims: Animation[] = [];
+    for (const cw of [true, false]) {
+      for (const [cls, len] of [['pp-tail', 0.07], ['pp-head', 0.012]] as const) {
+        const rect = document.createElementNS(NS, 'rect');
+        Object.entries({ x: 1, y: 1, width: rw, height: rh, rx: r, pathLength: 1 }).forEach(([k, v]) => rect.setAttribute(k, String(v)));
+        rect.setAttribute('class', cls);
+        rect.style.strokeDasharray = `${len} ${1 - len}`;
+        svg.append(rect);
+        // the dash covers [-offset, -offset + len]; its leading edge starts at `start` and travels half the border
+        const from = cw ? len - start : -start, to = cw ? len - start - 0.5 : -start + 0.5;
+        anims.push(rect.animate(
+          [{ strokeDashoffset: from, opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.7 }, { strokeDashoffset: to, opacity: 0 }],
+          { duration: 1900, easing: 'cubic-bezier(.45,0,.25,1)' },
+        ));
+      }
+    }
+    panel.append(svg);
+    Promise.all(anims.map((a) => a.finished)).finally(() => svg.remove());
+  };
+  // every time a panel comes (back) into view, from either direction; re-armed once it has left the zone,
+  // and never stacked on a run still in progress
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    const panel = e.target as HTMLElement;
+    if (e.isIntersecting && !panel.querySelector(':scope > .panel-pulse')) run(panel);
+  }), { rootMargin: '0px 0px -35% 0px' }); // fires when the panel's top passes 65% of the viewport (panels can be taller than it)
+  $$('.section:not(.hero) > .panel').forEach((p) => io.observe(p));
 }
 
 /* ---------------- work ---------------- */

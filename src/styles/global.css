@@ -55,6 +55,14 @@ h1, h2, h3, p { margin: 0; }
   position: relative; margin: 0 calc(16 * var(--u)); height: calc(924 * var(--u));
   border-radius: calc(36 * var(--u)); overflow: hidden; background: var(--graphite);
 }
+/* border impulses when a panel first comes into view (scripts/home.ts initPanelPulses) */
+.panel-pulse { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 6; pointer-events: none; overflow: visible; }
+.panel-pulse rect { fill: none; stroke: var(--ember); stroke-linecap: round; }
+.panel-pulse .pp-tail { stroke-width: 1.5px; stroke-opacity: .4; }
+.panel-pulse .pp-head { stroke-width: 2.5px; filter: drop-shadow(0 0 4px rgba(255, 107, 53, .9)); }
+/* ember panels (Work, Contact): a light impulse, ember would vanish on them */
+.work .panel-pulse rect, .contact .panel-pulse rect { stroke: var(--bone); }
+.work .panel-pulse .pp-head, .contact .panel-pulse .pp-head { filter: drop-shadow(0 0 4px rgba(242, 239, 234, .9)); }
 .section.auto { height: auto; }
 .section.auto .panel { height: auto; }
 @media (max-width: 1023px) {

@@ -13,7 +13,7 @@ const anchor = (id: string) => (home ? `#${id}` : `${href(lang)}#${id}`);
 <svg class="notch" viewBox="0 0 560 61" preserveAspectRatio="none" aria-hidden="true">
   <path d="M0 0 C34 0 46 6 60 22 L78 44 C88 56 98 61 116 61 L444 61 C462 61 472 56 482 44 L500 22 C514 6 526 0 560 0 Z" />
 </svg>
-<a class="logo hit" href={href(lang)} aria-label="Giuliano Testa — home">G<span>T</span></a>
+<a class="logo hit" href={href(lang)} aria-label="Giuliano Testa — home"><img src={asset('/logo-256.png')} alt="" width="44" height="44" /></a>
 
 <nav class="nav nav-l reveal" aria-label="Primary">
   <a class="hide-sm hit" href={anchor('work')}>{s.nav.work}</a>
@@ -37,7 +37,7 @@ const anchor = (id: string) => (home ? `#${id}` : `${href(lang)}#${id}`);
 <!-- phone menu: moved to <body> by the script below so no transformed ancestor can trap the fixed overlay -->
 <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label={s.nav.menu} hidden>
   <div class="menu-top">
-    <span class="menu-logo" aria-hidden="true">G<span>T</span></span>
+    <img class="menu-logo" src={asset('/logo-256.png')} alt="" width="30" height="30" />
     <button class="menu-close" type="button">{s.nav.close}</button>
   </div>
   <ol class="menu-links">
@@ -82,8 +82,10 @@ const anchor = (id: string) => (home ? `#${id}` : `${href(lang)}#${id}`);
 
 <style>
   .notch { position: absolute; top: -1px; left: 50%; width: calc(340 * var(--u)); height: calc(61 * var(--u)); margin-left: calc(-170 * var(--u)); fill: var(--obsidian); z-index: 5; }
-  .logo { position: absolute; z-index: 6; top: calc(10 * var(--u)); left: 50%; transform: translateX(-50%); font-size: calc(33 * var(--u)); font-weight: 380; font-stretch: 122%; letter-spacing: 0.2em; padding-left: 0.2em; line-height: 1; color: var(--bone); }
-  .logo span { color: var(--ember); }
+  /* public/logo-256.png: built from public/logo.png, mark centred on the ring, cropped to the ring */
+  /* centred in the notch: notch top (-1px) + (notch height - logo size) / 2 */
+  .logo { position: absolute; z-index: 6; top: calc(10.5 * var(--u) - 1px); left: 50%; transform: translateX(-50%); line-height: 0; }
+  .logo img { display: block; width: calc(40 * var(--u)); height: auto; }
   .nav { position: absolute; z-index: 6; display: flex; align-items: center; font-size: calc(13.5 * var(--u)); font-weight: 470; letter-spacing: -0.01em; text-transform: uppercase; }
   .nav-l { top: calc(33 * var(--u)); left: calc(40 * var(--uw)); gap: calc(30 * var(--u)); }
   .nav-r { top: calc(17 * var(--u)); right: calc(41 * var(--uw)); gap: calc(20 * var(--u)); }
@@ -106,8 +108,7 @@ const anchor = (id: string) => (home ? `#${id}` : `${href(lang)}#${id}`);
   @keyframes menu-in { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
   :global(html.menu-open) { overflow: hidden; }
   .menu-top { display: flex; justify-content: space-between; align-items: center; }
-  .menu-logo { font-size: calc(19 * var(--u)); font-weight: 380; font-stretch: 122%; letter-spacing: .2em; }
-  .menu-logo span { color: var(--ember); }
+  .menu-logo { display: block; width: calc(30 * var(--u)); height: auto; }
   .menu-close { height: 44px; padding: 0 calc(18 * var(--u)); border: 0; border-radius: 999px; background: var(--graphite-2); box-shadow: inset 0 0 0 1px var(--line); color: var(--bone); font: 400 calc(11 * var(--u)) var(--mono); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
   .menu-links { margin: auto 0; padding: calc(24 * var(--u)) 0; list-style: none; }
   .menu-links li { border-bottom: 1px solid var(--line); }
@@ -121,7 +122,8 @@ const anchor = (id: string) => (home ? `#${id}` : `${href(lang)}#${id}`);
 
   @media (max-width: 1023px) {
     .notch { width: calc(200 * var(--u)); height: calc(34 * var(--u)); margin-left: calc(-100 * var(--u)); }
-    .logo { top: calc(6 * var(--u)); font-size: calc(19 * var(--u)); }
+    .logo { top: calc(4 * var(--u) - 1px); }
+    .logo img { width: calc(26 * var(--u)); }
     .nav-l { top: calc(20 * var(--u)); left: calc(16 * var(--u)); gap: calc(14 * var(--u)); font-size: calc(11 * var(--u)); }
     .nav-r { top: calc(8 * var(--u)); right: calc(10 * var(--u)); gap: calc(10 * var(--u)); }
     .lang { font-size: calc(11 * var(--u)); }
@@ -131,7 +133,8 @@ const anchor = (id: string) => (home ? `#${id}` : `${href(lang)}#${id}`);
   }
   @media (min-width: 600px) and (max-width: 1023px) {
     .notch { width: calc(260 * var(--u)); height: calc(46 * var(--u)); margin-left: calc(-130 * var(--u)); }
-    .logo { top: calc(8 * var(--u)); font-size: calc(26 * var(--u)); }
+    .logo { top: calc(7 * var(--u) - 1px); }
+    .logo img { width: calc(32 * var(--u)); }
     .nav-l { top: calc(26 * var(--u)); left: calc(28 * var(--u)); gap: calc(24 * var(--u)); font-size: calc(12.5 * var(--u)); }
     .nav-r { top: calc(13 * var(--u)); right: calc(24 * var(--u)); gap: calc(18 * var(--u)); }
     .lang, .to-contact { font-size: calc(12 * var(--u)); }
