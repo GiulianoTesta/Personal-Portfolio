@@ -204,15 +204,27 @@ export async function mountMonogram(host: HTMLElement, opts: { still: boolean; e
   sweep.position.set(-2, 0.45, 0.75);
   scene.add(sweep);
 
+  // the canvas covers the whole hero panel (pieces can fly past the frame during the intro);
+  // the settled composition is framed on the fallback box, which keeps the CSS layout of the monogram
+  const frameEl = host.querySelector<HTMLElement>('.mono-fallback');
+  const ZOOM = 1.12; // settled size relative to the original fit
   let baseZ = 5;
+  const fr = { x: 0, y: 0, w: 1, h: 1, cw: 1, ch: 1 };
+  /** Frame position for intro progress s (0 = centred in the panel, 1 = the settled hero frame). */
+  const frameAt = (s: number) =>
+    camera.setViewOffset(fr.w, fr.h, -fr.x, -lerp((fr.ch - fr.h) / 2, fr.y, s), fr.cw, fr.ch); // also updates the projection matrix
   const size = () => {
     const w = host.clientWidth, h = host.clientHeight;
     if (!w || !h) return;
+    Object.assign(fr, {
+      x: frameEl?.offsetLeft ?? 0, y: frameEl?.offsetTop ?? 0,
+      w: frameEl?.offsetWidth || w, h: frameEl?.offsetHeight || h, cw: w, ch: h,
+    });
     renderer.setSize(w, h, false);
-    camera.aspect = w / h;
+    camera.aspect = fr.w / fr.h;
     const vis = 2 * Math.tan((camera.fov * Math.PI) / 360);
-    baseZ = Math.max(1.05 / (0.66 * vis), 2.25 / (0.8 * vis * camera.aspect));
-    camera.updateProjectionMatrix();
+    baseZ = Math.max(1.05 / (0.66 * vis), 2.25 / (0.8 * vis * camera.aspect)) / ZOOM;
+    frameAt(1);
   };
   size();
   const ro = new ResizeObserver(size);
@@ -251,13 +263,16 @@ export async function mountMonogram(host: HTMLElement, opts: { still: boolean; e
     lineMat.opacity = 0.34 * outCubic(span(t, INTRO.lines, 900)) * (1 - span(t, 3500, 4150));
     for (const l of lines) l.visible = lineMat.opacity > 0.002;
 
-    // camera: three-quarter view from above, slow orbit while apart, settles exactly on the frontal hero framing
+    // camera: close three-quarter view from above, pulls back while apart and as the pieces assemble,
+    // settles exactly on the frontal hero framing
     const s1 = outCubic(span(t, 0, INTRO.apart)), s2 = inOutCubic(span(t, INTRO.apart, INTRO.settle));
     const az = lerp(lerp(-0.62, -0.42, s1), 0, s2);
     const el = lerp(lerp(0.3, 0.24, s1), 0, s2);
-    const d = baseZ * lerp(lerp(1.56, 1.46, s1), 1, s2);
+    const d = baseZ * lerp(lerp(0.8, 1.14, s1), 1, s2);
     camera.position.set(d * Math.sin(az) * Math.cos(el), d * Math.sin(el), d * Math.cos(az) * Math.cos(el));
     camera.lookAt(0, 0, 0);
+    // starts centred in the panel, drops into the hero frame (under the headline) as it assembles
+    frameAt(s2);
 
     // impact: tiny compression, restrained ember pulse, a fast pass of light along the bevels
     pivot.scale.setScalar(1 - 0.011 * bump(t, INTRO.impact - 20, 170));
