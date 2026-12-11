@@ -118,10 +118,12 @@ const rays = ['0,300', '0,470', '90,924', '1408,300', '1408,470', '1318,924'];
     .cue .label { font-size: calc(12 * var(--u)); }
     .cue i { height: calc(56 * var(--u)); }
   }
-  /* phones: the hero is exactly the visible viewport (Safari's bars included), so the scroll cue stays on screen;
-     the monogram frame stretches between the CTAs and the cue */
+  /* phones: the hero is exactly the visible viewport, so the scroll cue stays on screen; cue and HUD sit high enough
+     to clear Safari's floating bottom bar (iOS 26 draws the page behind it); the monogram frame fills the space between CTAs and cue */
   @media (max-width: 599px) {
     .hero { height: max(calc(560 * var(--u)), 100svh); }
-    .mono-fallback { height: auto; bottom: calc(110 * var(--u)); }
+    .cue { bottom: calc(84 * var(--u)); }
+    :global(html.xv-on) .xv-hud { bottom: calc(96 * var(--u)); }
+    .mono-fallback { height: auto; bottom: calc(165 * var(--u)); }
   }
 </style>
