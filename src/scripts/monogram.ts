@@ -242,10 +242,18 @@ export async function mountMonogram(host: HTMLElement, opts: { still: boolean; e
   };
   let explodeAvg = 0;
 
+  // scroll-out: the monogram comes apart again, in reverse assembly order (keys first, the G arc last),
+  // and flies a little wider than in the intro; scrolling back reassembles it
+  const lastStart = Math.max(...parts.map((p) => p.start)), firstStart = Math.min(...parts.map((p) => p.start));
+  const leaveE = (p: Part) => {
+    const k = 0.3 * (lastStart - p.start) / (lastStart - firstStart);
+    return 1.35 * inOutCubic(span(leave, k, k + 0.55));
+  };
+
   const pose = (t: number) => {
     let sum = 0;
     for (const p of parts) {
-      const e = partE(p, t);
+      const e = Math.max(partE(p, t), leaveE(p));
       sum += e;
       p.mesh.position.copy(p.home).addScaledVector(p.off, e);
       p.mesh.rotation.set(p.rot[0] * e, p.rot[1] * e, p.rot[2] * e);
@@ -350,7 +358,7 @@ export async function mountMonogram(host: HTMLElement, opts: { still: boolean; e
     ry += ((px * 0.22 + Math.sin(t * 0.45) * 0.1) * w - ry) * k;
     rx += ((py * 0.1 + Math.cos(t * 0.35) * 0.04) * w - rx) * k;
     pose(clock);
-    pivot.rotation.set(rx - 0.35 * leave, ry, 0);
+    pivot.rotation.set(rx - 0.15 * leave, ry, 0);
     renderer.render(scene, camera);
   };
   requestAnimationFrame(loop);

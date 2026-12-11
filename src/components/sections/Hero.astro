@@ -50,6 +50,10 @@ const rays = ['0,300', '0,470', '90,924', '1408,300', '1408,470', '1318,924'];
 
   .rays { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
   .rays line { stroke: var(--line); stroke-opacity: .65; stroke-width: 1.1px; vector-effect: non-scaling-stroke; }
+  /* impulses running along the rays (scripts/home.ts initPulses) */
+  .rays line.pulse { stroke: var(--ember); stroke-linecap: round; }
+  .rays line.pulse-tail { stroke-opacity: .35; stroke-width: 1.5px; }
+  .rays line.pulse-head { stroke-opacity: 1; stroke-width: 2.4px; filter: drop-shadow(0 0 3px rgba(255, 107, 53, .9)); }
   /* distant ember light at the vanishing point: only lit during the intro (scripts/home.ts) */
   .vp { position: absolute; z-index: 1; left: 50%; top: 66%; width: calc(360 * var(--u)); height: calc(360 * var(--u)); margin: calc(-180 * var(--u)) 0 0 calc(-180 * var(--u)); border-radius: 50%; background: radial-gradient(circle, rgba(255,107,53,.42) 0, rgba(255,107,53,.12) 22%, rgba(255,107,53,0) 62%); opacity: 0; pointer-events: none; }
 

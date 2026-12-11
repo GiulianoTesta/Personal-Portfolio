@@ -29,6 +29,7 @@ export async function initHome() {
 
   if (rm) return;
   if (returning) {
+    initPulses($('.hero')!);
     await document.fonts.ready;
     workReveal();
     contactTitle();
@@ -91,6 +92,68 @@ async function heroIntro(xv: Monogram | null) {
   // 05 — the rest of the hero settles in with the camera
   await at(4700);
   fade($('.ctas', hero), 500);
+  await at(6000); // INTRO.end (not imported: monogram.ts would pull three.js into this bundle)
+  initPulses(hero);
+}
+
+/**
+ * Pulses: short ember impulses cross the hero like signals on a nerve: in from the panel edge along one ray,
+ * through the vanishing point (hidden behind the monogram), out along the ray that roughly continues the same
+ * line, until they leave at the opposite edge. Constant speed, irregular timing, sometimes a quick double.
+ * Each leg is a copy of its ray drawn as one dash (rays use pathLength=1) whose offset is animated.
+ */
+function initPulses(hero: HTMLElement) {
+  const g = $<SVGGElement>('.rays g', hero)!;
+  const rays = $$<SVGLineElement>('.rays line', hero);
+  // ray order in Hero.astro: 0,300 · 0,470 · 90,924 · 1408,300 · 1408,470 · 1318,924; partner = closest to a straight continuation
+  const partner = [5, 4, 3, 2, 1, 0];
+  let visible = true;
+  new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(hero);
+
+  const len = (ray: SVGLineElement) =>
+    Math.hypot(+ray.getAttribute('x2')! - +ray.getAttribute('x1')!, +ray.getAttribute('y2')! - +ray.getAttribute('y1')!);
+
+  /** One leg along one ray: inward from the edge (1) to the vanishing point (0), or outward. */
+  const leg = (ray: SVGLineElement, inward: boolean, speed: number) => {
+    const dur = len(ray) / speed;
+    // bright head + dimmer, longer tail; both share the head position
+    const parts = [['pulse-tail', 0.16], ['pulse-head', 0.03]] as const;
+    const anims = parts.map(([cls, d]) => {
+      const l = ray.cloneNode() as SVGLineElement;
+      l.setAttribute('class', `pulse ${cls}`);
+      l.style.strokeDasharray = `${d} 3`;
+      g.append(l);
+      const from = inward ? -1 : d, to = inward ? d : -1;
+      // fades in at the edge on the way in; on the way out it simply runs off the panel
+      const frames: Keyframe[] = inward
+        ? [{ strokeDashoffset: from, opacity: 0 }, { opacity: 1, offset: 0.15 }, { strokeDashoffset: to, opacity: 1 }]
+        : [{ strokeDashoffset: from }, { strokeDashoffset: to }];
+      return l.animate(frames, { duration: dur, easing: 'linear' });
+    });
+    // the vanishing point drifts with the cursor: keep the copies on their ray while they run
+    const targets = anims.map((a) => (a.effect as KeyframeEffect).target as SVGLineElement);
+    let raf = requestAnimationFrame(function follow() {
+      for (const l of targets) { l.setAttribute('x1', ray.getAttribute('x1')!); l.setAttribute('y1', ray.getAttribute('y1')!); }
+      raf = requestAnimationFrame(follow);
+    });
+    return anims[0].finished.finally(() => { cancelAnimationFrame(raf); targets.forEach((l) => l.remove()); });
+  };
+
+  const fire = async (i: number, speed: number) => {
+    await leg(rays[i], true, speed).catch(() => {});
+    leg(rays[partner[i]], false, speed);
+  };
+
+  const loop = () => {
+    if (visible && !document.hidden) {
+      const i = Math.floor(Math.random() * rays.length);
+      const speed = 0.35 + Math.random() * 0.3; // viewBox units per ms; a double shares it, so it never overtakes
+      fire(i, speed);
+      if (Math.random() < 0.25) setTimeout(() => fire(i, speed), 140 + Math.random() * 120);
+    }
+    setTimeout(loop, 700 + Math.random() * 1500);
+  };
+  loop();
 }
 
 /** DIGITAL switches on like a light: two weak irregular pulses, then the whole word comes on at once and the glow settles. */
@@ -133,6 +196,17 @@ function initHeroScroll(still: boolean, monoReady: Promise<Monogram | null>) {
   let mono3d: Monogram | null = null;
   monoReady.then((m) => (mono3d = m));
 
+  // vanishing point (rays viewBox 1408 × 924, stretched over the panel): desktop keeps the drawn 610; stacked
+  // layouts put it on the monogram centre, so the pulses cross behind the logo instead of below it
+  const frame0 = $('.mono-fallback', hero)!, panel = $('.hero-panel', hero)!, vpGlow = $('.vp', hero)!;
+  let vpY = 610;
+  const placeVp = () => {
+    vpY = compact() ? ((frame0.offsetTop + frame0.offsetHeight / 2) / panel.clientHeight) * 924 : 610;
+    vpGlow.style.top = compact() ? `${vpY / 9.24}%` : '';
+  };
+  placeVp();
+  addEventListener('resize', placeVp);
+
   let tx = 0, ty = 0, vx = 0, vy = 0, last = 0, visible = true;
   addEventListener('pointermove', (e) => {
     tx = (e.clientX / innerWidth) * 2 - 1;
@@ -147,11 +221,12 @@ function initHeroScroll(still: boolean, monoReady: Promise<Monogram | null>) {
     const r = hero.getBoundingClientRect();
     const p = clamp(-r.top / (r.height * 0.75)); // 0 at rest, 1 when the hero is three quarters scrolled away
     const e = smooth(p);
-    mono.style.opacity = String(1 - smooth(clamp(p * 1.3)));
+    // reduced motion: plain fade; otherwise the pieces come apart first, then fade (monogram.ts setLeave)
+    mono.style.opacity = String(1 - smooth(still ? clamp(p * 1.3) : clamp((p - 0.35) / 0.5)));
     raysG.style.opacity = String(1 - smooth(clamp(p * 2)));
     if (cueIn) cueIn.style.opacity = String(1 - clamp(p * 8));
     if (still) return; // reduced motion: fades only, nothing moves
-    mono.style.translate = `0 ${-e * 140 * u}px`;
+    // no lift: the canvas must keep covering the panel while the pieces fly apart
     mono3d?.setLeave(e);
     if (work) {
       const q = smooth(clamp((vh - work.getBoundingClientRect().top) / (vh * 0.6)));
@@ -168,7 +243,7 @@ function initHeroScroll(still: boolean, monoReady: Promise<Monogram | null>) {
     last = now;
     vx += (tx * 10 + Math.sin(t * 0.63) * 3 - vx) * k;
     vy += (ty * 6 + Math.cos(t * 0.5) * 2 - vy) * k;
-    const x = String(704 + vx), y = String(610 + vy);
+    const x = String(704 + vx), y = String(vpY + vy);
     for (const l of rays) { l.setAttribute('x1', x); l.setAttribute('y1', y); }
     apply();
   };
