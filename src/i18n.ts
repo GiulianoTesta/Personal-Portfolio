@@ -54,7 +54,7 @@ const en = {
         stack: "Astro",
         type: "Pro bono",
         year: "2026",
-        sub: "A manga-inspired website for a tattoo studio in Paternò, told like a manga volume. Designed, built and put online end to end.",
+        sub: "The website of a tattoo studio in Paternò, built to read like a manga volume. I designed it, built it and put it online.",
       },
     ],
   },
@@ -74,7 +74,7 @@ const en = {
       "AI",
       "Development Tools",
     ],
-    bio: "Computer Science graduate with a soft spot for interface design. I shape the idea in Figma, then I ship it — front end, back end and the pixels in between.",
+    bio: "Computer Science graduate with a soft spot for interface design. I design in Figma, then build the front end and the back end and put it online myself.",
   },
   exp: {
     label: "03 — Experience",
@@ -96,7 +96,7 @@ const en = {
         role: "Software Testing Intern",
         org: "Alten — Aerospace & Defense",
         detail:
-          "Testing activities on the CIMR satellite (Copernicus Imaging Microwave Radiometer), written in a Thales proprietary language.",
+          "Testing on the CIMR satellite (Copernicus Imaging Microwave Radiometer), using a proprietary Thales language.",
       },
       {
         date: "2026",
@@ -143,7 +143,7 @@ const en = {
       },
       {
         h: "Artists, styles, process",
-        p: "The cast is a set of collectible cards that react on hover. Styles and a six-step process — “from paper to skin” — explain how a tattoo is born before anyone books.",
+        p: "Each artist has a collectible card that reacts on hover. Before booking, visitors can browse the styles and follow the six-step process, “from paper to skin”.",
         img: "process",
         alt: "The process chapter of the Senpai site",
       },
@@ -205,7 +205,7 @@ const it: typeof en = {
         stack: "Astro",
         type: "Pro bono",
         year: "2026",
-        sub: "Un sito ispirato ai manga per uno studio di tatuaggi a Paternò, raccontato come un volume manga. Progettato, sviluppato e messo online dall’inizio alla fine.",
+        sub: "Il sito di uno studio di tatuaggi a Paternò, costruito per leggersi come un volume manga. L’ho progettato, sviluppato e messo online.",
       },
     ],
   },
@@ -225,7 +225,7 @@ const it: typeof en = {
       "AI",
       "Strumenti di sviluppo",
     ],
-    bio: "Laureato in Informatica con una passione per il design delle interfacce. Do forma all’idea in Figma, poi la porto online — front end, back end e i pixel nel mezzo.",
+    bio: "Laureato in Informatica con una passione per il design delle interfacce. Progetto in Figma, poi sviluppo front-end e back-end e metto online il risultato.",
   },
   exp: {
     label: "03 — Esperienza",
@@ -246,7 +246,7 @@ const it: typeof en = {
         role: "Stage — Software Testing",
         org: "Alten — Aerospace & Defense",
         detail:
-          "Attività di testing sul satellite CIMR (Copernicus Imaging Microwave Radiometer), con un linguaggio proprietario Thales.",
+          "Testing sul satellite CIMR (Copernicus Imaging Microwave Radiometer), con un linguaggio proprietario Thales.",
       },
       {
         date: "2026",
@@ -261,9 +261,9 @@ const it: typeof en = {
   },
   contact: {
     label: "04 — Contatti",
-    line1: "Parliamone",
+    line1: "Hai un progetto?",
     pre: "",
-    stencil: "CREIAMO",
+    stencil: "PARLIAMONE",
     note: "Hai un progetto, un’idea o vuoi solo parlare di design e codice? Scrivimi.",
     rights: "Progettato e sviluppato da Giuliano Testa",
   },
@@ -275,13 +275,13 @@ const it: typeof en = {
     meta: [
       ["Ruolo", "Design, sviluppo, hosting"],
       ["Stack", "Astro"],
-      ["Tipo", "Pro bono, end to end"],
+      ["Tipo", "Pro bono, dall’inizio alla fine"],
     ],
     live: "Visita il sito",
     blocks: [
       {
         h: "Il brief",
-        p: "Uno studio di tatuaggi a Paternò (Catania) cercava un sito che somigliasse allo studio: forte, grafico e legato alla cultura manga. Doveva presentare artisti e stili, mostrare i lavori e rendere la prenotazione un gesto da un tap.",
+        p: "Uno studio di tatuaggi a Paternò (Catania) cercava un sito che somigliasse allo studio: forte, grafico e legato alla cultura manga. Doveva presentare artisti e stili, mostrare i lavori e permettere di prenotare con un tap.",
         img: "patto",
         alt: "Il capitolo di apertura “Il patto” del sito Senpai Tattoo",
       },
@@ -293,13 +293,13 @@ const it: typeof en = {
       },
       {
         h: "Artisti, stili, processo",
-        p: "Il cast è un set di carte collezionabili che reagiscono all’hover. Stili e un processo in sei passaggi — “dal foglio alla pelle” — spiegano come nasce un tatuaggio prima ancora di prenotare.",
+        p: "Ogni artista ha una carta collezionabile che reagisce all’hover. Prima di prenotare si possono sfogliare gli stili e seguire il processo in sei passaggi, “dal foglio alla pelle”.",
         img: "process",
         alt: "Il capitolo sul processo del sito Senpai",
       },
       {
         h: "Galleria e prenotazione",
-        p: "I lavori finiti sono presentati come tavole manga, con stile e artista. La prenotazione porta dritta a WhatsApp o email, con orari, indirizzo, mappa e social a portata di tap.",
+        p: "I lavori finiti sono impaginati come tavole manga, ognuno con stile e artista. La prenotazione porta dritta a WhatsApp o email, con orari, indirizzo, mappa e social a portata di tap.",
         img: "tavole",
         alt: "La galleria “Tavole” con foto di tatuaggi incorniciate come vignette manga",
       },

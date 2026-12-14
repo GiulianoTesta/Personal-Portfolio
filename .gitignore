@@ -34,3 +34,6 @@ desktop.ini
 .vscode/*
 !.vscode/extensions.json
 *.swp
+
+# private notes, never published
+Handoff.md
