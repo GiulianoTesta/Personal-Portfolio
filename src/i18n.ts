@@ -264,7 +264,7 @@ const it: typeof en = {
     line1: "Hai un progetto?",
     pre: "",
     stencil: "PARLIAMONE",
-    note: "Hai un progetto, un’idea o vuoi solo parlare di design e codice? Scrivimi.",
+    note: "Scrivimi per un progetto, un’idea o anche solo per parlare di design e codice.",
     rights: "Progettato e sviluppato da Giuliano Testa",
   },
   cs: {

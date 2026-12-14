@@ -7,12 +7,15 @@ import { t, asset, contact, type Lang } from '../../i18n';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const s = t[lang].contact;
+// title lines measure ~0.57-0.65em per glyph in Archivo; 0.62 keeps "GET IN TOUCH" at its design size
+// shortcut: char-count estimate, a stencil line of wide letters can still run ~5% over; measure in JS if that happens
+const ems = Math.max(s.line1.length, (s.pre + s.stencil).length) * 0.62;
 const hasCv = fs.existsSync(path.join(process.cwd(), 'public', contact.cv));
 ---
 <section class="section auto contact" id="contact" aria-labelledby="contact-title">
   <div class="panel contact-panel">
     <p class="label">{s.label}</p>
-    <h2 class="c-title" id="contact-title">
+    <h2 class="c-title" id="contact-title" style={`--ems:${ems.toFixed(2)}`}>
       <span class="line wipe k1"><Letters text={s.line1.toUpperCase()} /></span>
       <span class="line wipe k2"><Letters text={s.pre.toUpperCase()} /><span class="sw"><Letters text={s.stencil} stencil /></span></span>
     </h2>
@@ -31,9 +34,9 @@ const hasCv = fs.existsSync(path.join(process.cwd(), 'public', contact.cv));
 
 <style>
   .contact { padding: calc(16 * var(--u)) 0; }
-  .contact-panel { background: var(--ember); color: var(--obsidian); padding: calc(72 * var(--u)) calc(80 * var(--u)) calc(36 * var(--u)); }
+  .contact-panel { background: var(--ember); color: var(--obsidian); container-type: inline-size; padding: calc(72 * var(--u)) calc(80 * var(--u)) calc(36 * var(--u)); }
   .contact-panel .label { color: var(--obsidian); opacity: .75; }
-  .c-title { margin-top: calc(18 * var(--u)); font-size: calc(150 * var(--u)); line-height: .9; font-weight: 760; letter-spacing: -0.045em; }
+  .c-title { margin-top: calc(18 * var(--u)); font-size: min(calc(150 * var(--u)), 100cqi / var(--ems)); line-height: .9; font-weight: 760; letter-spacing: -0.045em; }
   .sw { font-weight: 360; letter-spacing: -0.01em; }
   .c-body { display: grid; grid-template-columns: calc(360 * var(--u)) 1fr; gap: calc(24 * var(--u)) calc(64 * var(--u)); align-items: end; margin-top: calc(64 * var(--u)); }
   .note { font-size: calc(17 * var(--u)); line-height: 1.45; text-wrap: pretty; }
@@ -48,7 +51,7 @@ const hasCv = fs.existsSync(path.join(process.cwd(), 'public', contact.cv));
   @media (max-width: 1023px) {
     .contact { padding: calc(8 * var(--u)) 0; }
     .contact-panel { padding: calc(32 * var(--u)) calc(16 * var(--u)) calc(20 * var(--u)); }
-    .c-title { font-size: calc(46 * var(--u)); } /* "GET IN TOUCH" ≈ 7.3em wide: fits the 358u content box */
+    .c-title { font-size: min(calc(46 * var(--u)), 100cqi / var(--ems)); } /* "GET IN TOUCH" ≈ 7.3em wide: fits the 358u content box */
     .c-body { grid-template-columns: 1fr; margin-top: calc(32 * var(--u)); }
     .note { font-size: calc(14 * var(--u)); }
     .mail { justify-self: start; font-size: calc(19 * var(--u)); }
@@ -56,7 +59,7 @@ const hasCv = fs.existsSync(path.join(process.cwd(), 'public', contact.cv));
   }
   @media (min-width: 600px) and (max-width: 1023px) {
     .contact-panel { padding: calc(40 * var(--u)) calc(32 * var(--u)) calc(28 * var(--u)); }
-    .c-title { font-size: calc(88 * var(--u)); }
+    .c-title { font-size: min(calc(88 * var(--u)), 100cqi / var(--ems)); }
     .c-body { margin-top: calc(44 * var(--u)); }
     .note { font-size: calc(16 * var(--u)); max-width: 46ch; }
     .mail { font-size: calc(30 * var(--u)); }
