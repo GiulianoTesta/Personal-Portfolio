@@ -163,6 +163,11 @@ const en = {
     ],
     next: "More case studies are on the way.",
   },
+  notFound: {
+    title: "Page not found",
+    h: "This page doesn’t exist",
+    p: "The address may be mistyped, or the page has moved. The home page links to my work, experience and contacts.",
+  },
 };
 
 const it: typeof en = {
@@ -312,6 +317,11 @@ const it: typeof en = {
       "Deploy e hosting",
     ],
     next: "Altri case study in arrivo.",
+  },
+  notFound: {
+    title: "Pagina non trovata",
+    h: "Questa pagina non esiste",
+    p: "L’indirizzo potrebbe essere sbagliato o la pagina è stata spostata. Dalla home trovi lavori, esperienza e contatti.",
   },
 };
 

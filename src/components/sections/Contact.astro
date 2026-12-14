@@ -23,7 +23,7 @@ const hasCv = fs.existsSync(path.join(process.cwd(), 'public', contact.cv));
       <p class="note io">{s.note}</p>
       <a class="mail io hit" href={`mailto:${contact.email}`}>{contact.email}</a>
       <div class="links io">
-        <a class="pill pill-ink" href={contact.linkedin} target="_blank" rel="noopener">LinkedIn <svg class="ext" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 11 11 3M5 3h6v6" /></svg></a>
+        <a class="pill pill-ink" href={contact.linkedin} target="_blank" rel="noopener"><Icon name="siLinkedin" size="1.1em" />LinkedIn</a>
         <a class="pill pill-ink" href={contact.github} target="_blank" rel="noopener"><Icon name="siGithub" size="1.1em" />GitHub</a>
         {hasCv && <a class="pill pill-bone" href={asset(contact.cv)} download>{t[lang].cv}</a>}
       </div>
@@ -43,7 +43,6 @@ const hasCv = fs.existsSync(path.join(process.cwd(), 'public', contact.cv));
   .mail { justify-self: end; font-size: calc(44 * var(--u)); font-weight: 560; letter-spacing: -0.03em; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 2px no-repeat; padding-bottom: 4px; transition: background-size .4s var(--ease); overflow-wrap: anywhere; }
   .mail:hover { background-size: 0 2px; background-position: 100% 100%; }
   .links { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: calc(8 * var(--u)); }
-  .ext { width: .8em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
   .foot { display: flex; justify-content: space-between; margin-top: calc(96 * var(--u)); padding-top: calc(20 * var(--u)); border-top: 1px solid rgba(13, 13, 13, .25); font: 400 calc(12 * var(--u)) var(--mono); }
   .foot a:hover { text-decoration: underline; }
   .contact :global(:focus-visible) { outline-color: var(--obsidian); }
